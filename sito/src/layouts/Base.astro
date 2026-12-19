@@ -1,0 +1,90 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import archivoWoff2 from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import Intestazione from '../components/Intestazione.astro';
+import Piede from '../components/Piede.astro';
+import { NEGOZIO } from '../data/negozio';
+
+interface Props {
+  titolo: string;
+  descrizione: string;
+  /** Percorso canonico, es. "/catalogo/" */
+  percorso: string;
+  immagineSocial?: string;
+  datiStrutturati?: Record<string, unknown>[];
+  noindex?: boolean;
+  sezioneAttiva?: 'home' | 'servizi' | 'catalogo' | 'preventivo' | 'contatti' | '';
+}
+
+const {
+  titolo,
+  descrizione,
+  percorso,
+  immagineSocial = '/og-image.jpg',
+  datiStrutturati = [],
+  noindex = false,
+  sezioneAttiva = '',
+} = Astro.props;
+
+const sito = Astro.site ?? new URL(NEGOZIO.sito);
+const canonico = new URL(percorso, sito).href;
+const titoloCompleto = titolo.includes('BR Service') ? titolo : `${titolo} · BR Service Nardò`;
+const immagine = new URL(immagineSocial, sito).href;
+---
+
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titoloCompleto}</title>
+    <meta name="description" content={descrizione} />
+    <link rel="canonical" href={canonico} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#1c1b20" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={archivoWoff2} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:site_name" content="BR Service Nardò" />
+    <meta property="og:title" content={titoloCompleto} />
+    <meta property="og:description" content={descrizione} />
+    <meta property="og:url" content={canonico} />
+    <meta property="og:image" content={immagine} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="BR Service, ricambi e assistenza Folletto e Bimby a Nardò" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {datiStrutturati.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="salta" href="#contenuto">Vai al contenuto</a>
+    <Intestazione sezioneAttiva={sezioneAttiva} />
+    <main id="contenuto" tabindex="-1">
+      <slot />
+    </main>
+    <Piede />
+    <div class="notifica" role="status" aria-live="polite" data-notifica hidden></div>
+    <script
+      type="application/json"
+      id="dati-orari"
+      set:html={JSON.stringify({ settimana: NEGOZIO.orari.settimana, eccezioni: NEGOZIO.orari.eccezioni, mostra: NEGOZIO.orari.mostraStatoApertura })}
+    />
+    <script>
+      import '../scripts/comune';
+    </script>
+  </body>
+</html>

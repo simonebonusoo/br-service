@@ -1,0 +1,575 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import Percorsi from '../components/Percorsi.astro';
+import SchedaProdotto from '../components/SchedaProdotto.astro';
+import VideoNegozio from '../components/VideoNegozio.astro';
+import Visita from '../components/Visita.astro';
+import { PRODOTTI_PUBBLICATI } from '../data/prodotti';
+import { FAQ } from '../data/faq';
+import { NEGOZIO } from '../data/negozio';
+import { etichettaFasce } from '../lib/orari';
+import { datiNegozio } from '../lib/seo';
+import banco from '../assets/foto/negozio-banco.jpg';
+import ingresso from '../assets/foto/negozio-ingresso.jpg';
+import bianchi from '../assets/foto/folletto-bianchi-esposti.jpg';
+import sacchetti from '../assets/foto/sacchetti-fp140-150.jpg';
+import parete from '../assets/foto/folletto-verdi-parete.jpg';
+
+const inEvidenza = ['folletto-vk220s-nuovo', 'folletto-vk150', 'folletto-vk135', 'bimby-tm5']
+  .map((id) => PRODOTTI_PUBBLICATI.find((p) => p.id === id))
+  .filter((p) => p !== undefined);
+
+const passi = [
+  { titolo: 'Raccontaci cosa serve', testo: 'Compila il preventivo online in due minuti, chiama o passa in negozio. Per un guasto, una foto aiuta molto.' },
+  { titolo: 'Valutiamo e ti rispondiamo', testo: 'Verifichiamo modello, guasto o compatibilità e ti diciamo costo e tempi. Nessun intervento senza il tuo via libera.' },
+  { titolo: 'Ripari o ritiri in negozio', testo: 'Ritiri l’apparecchio riparato o l’articolo scelto in Via Leone Tolstoj 72, e concordi con noi il pagamento.' },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.domanda, acceptedAnswer: { '@type': 'Answer', text: f.risposta } })),
+};
+---
+
+<Base
+  titolo="BR Service Nardò — Ricambi e assistenza Folletto e Bimby"
+  descrizione="Riparazioni, ricambi originali e compatibili, Folletto nuovi e rigenerati, Bimby rigenerati a Nardò (LE). Richiedi un preventivo online o passa in Via Leone Tolstoj 72."
+  percorso="/"
+  sezioneAttiva="home"
+  datiStrutturati={[datiNegozio(), faqLd]}
+>
+  <!-- Apertura -->
+  <section class="eroe" aria-labelledby="eroe-titolo">
+    <div class="contenitore eroe__griglia">
+      <div class="eroe__testo">
+        <p class="etichetta" data-entra>Assistenza a Nardò</p>
+        <h1 id="eroe-titolo" data-entra style="--ritardo:1">
+          Il tuo <span class="accento">Folletto</span> o <span class="accento">Bimby</span>, di nuovo al lavoro.
+        </h1>
+        <p class="introduzione" data-entra style="--ritardo:2">
+          Riparazioni, ricambi originali e compatibili, Folletto nuovi e rigenerati. Con un preventivo chiaro prima di ogni intervento.
+        </p>
+        <div class="eroe__azioni" data-entra style="--ritardo:3">
+          <a class="btn btn--primario" href="/preventivo/">Richiedi preventivo <Icona nome="freccia" class="icona freccia" /></a>
+          <a class="btn btn--contorno" href="/catalogo/">Esplora il catalogo</a>
+        </div>
+
+        <dl class="eroe__info" data-entra style="--ritardo:4">
+          <div>
+            <dt>Negozio</dt>
+            <dd><a href="/contatti/">{NEGOZIO.indirizzo.via}, {NEGOZIO.indirizzo.citta}</a></dd>
+          </div>
+          <div>
+            <dt>Orari</dt>
+            <dd>
+              <span data-apertura-stato data-apertura-semplice>
+                <span data-apertura-testo>Lun–Ven {etichettaFasce(NEGOZIO.orari.settimana[1] ?? [])}</span>
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Telefono</dt>
+            <dd><a href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="eroe__foto cornice" data-entra style="--ritardo:2">
+        <Image
+          src={banco}
+          alt="Il banco arancione con il logo BR Service e le pareti di ricambi e accessori Folletto"
+          widths={[640, 960, 1280, 1599]}
+          sizes="(min-width: 64rem) 50vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          format="webp"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Tre percorsi -->
+  <section class="sezione--stretta" aria-labelledby="percorsi-titolo">
+    <div class="contenitore">
+      <h2 id="percorsi-titolo" class="visualmente-nascosto">Da dove vuoi iniziare?</h2>
+      <Percorsi />
+    </div>
+  </section>
+
+  <!-- In evidenza -->
+  <section class="sezione" aria-labelledby="evidenza-titolo">
+    <div class="contenitore">
+      <div class="testata-sezione testata-sezione--riga">
+        <div class="testata-sezione" data-entra style="margin:0">
+          <p class="etichetta">Dal catalogo</p>
+          <h2 id="evidenza-titolo">Folletto e Bimby,<br /><span class="accento">con il prezzo in chiaro.</span></h2>
+        </div>
+        <a class="link-freccia" href="/catalogo/" data-entra>Tutto il catalogo <Icona nome="freccia" /></a>
+      </div>
+      <ul role="list" class="griglia-prodotti">
+        {inEvidenza.map((p, i) => <SchedaProdotto prodotto={p} ordine={i} />)}
+      </ul>
+      <p class="piccolo nota-catalogo">Prezzo e disponibilità del singolo pezzo li conferma il negozio. Nessun pagamento online.</p>
+    </div>
+  </section>
+
+  <!-- Come funziona -->
+  <section class="sezione su-scuro passi" aria-labelledby="passi-titolo">
+    <div class="contenitore">
+      <div class="testata-sezione" data-entra>
+        <p class="etichetta">Come funziona</p>
+        <h2 id="passi-titolo">Tre passaggi,<br /><span class="accento">nessuna sorpresa.</span></h2>
+      </div>
+      <ol role="list" class="passi__lista">
+        {
+          passi.map((p, i) => (
+            <li class="passo" data-entra style={`--ritardo:${i};--avanzamento:${[0.22, 0.62, 1][i]}`}>
+              <span class="passo__num" aria-hidden="true">0{i + 1} / 03</span>
+              <h3>{p.titolo}</h3>
+              <p>{p.testo}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <a class="btn btn--primario" href="/preventivo/" data-entra>Inizia dal preventivo <Icona nome="freccia" class="icona freccia" /></a>
+    </div>
+  </section>
+
+  <!-- Il negozio -->
+  <section class="sezione negozio" aria-labelledby="negozio-titolo">
+    <div class="contenitore">
+      <div class="testata-divisa" data-entra>
+        <div>
+          <p class="etichetta">Il negozio</p>
+          <h2 id="negozio-titolo">Un unico banco per <span class="accento">Folletto e Bimby.</span></h2>
+        </div>
+        <p class="introduzione">Apparecchi in esposizione, pareti di accessori e consumabili, l’assistenza per le riparazioni. Vieni a vedere di persona.</p>
+      </div>
+    </div>
+    <ul role="list" class="galleria" aria-label="Foto del negozio" tabindex="0">
+      {
+        [
+          { src: ingresso, alt: 'Porta d’ingresso con le vetrofanie Folletto, Bimby e l’elenco dei servizi', d: 'L’ingresso' },
+          { src: bianchi, alt: 'Folletto bianchi esposti in fila', d: 'Folletto in esposizione' },
+          { src: sacchetti, alt: 'Scatole di sacchetti Vorwerk FP140/150 impilate', d: 'Consumabili originali' },
+          { src: parete, alt: 'Tre Folletto verdi della serie storica appesi alla parete', d: 'Serie storiche' },
+        ].map((f, i) => (
+          <li data-entra style={`--ritardo:${i}`}>
+            <figure>
+              <div class="galleria__foto">
+                <Image src={f.src} alt={f.alt} widths={[320, 480, 640, 800]} sizes="(min-width: 64rem) 20rem, 72vw" loading="lazy" format="webp" />
+              </div>
+              <figcaption><span class="galleria__num">0{i + 1}</span>{f.d}</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="galleria__avanzamento" aria-hidden="true"><span data-galleria-barra></span></div>
+  </section>
+
+  <VideoNegozio />
+
+  <!-- FAQ -->
+  <section class="sezione" aria-labelledby="faq-titolo">
+    <div class="contenitore faq-griglia">
+      <div class="testata-sezione" data-entra>
+        <p class="etichetta">Domande frequenti</p>
+        <h2 id="faq-titolo">Prima di <span class="accento">passare in negozio.</span></h2>
+        <p class="piccolo">Non trovi la risposta? <a href="/contatti/">Contattaci</a>.</p>
+      </div>
+      <div class="faq" data-entra style="--ritardo:1">
+        {
+          FAQ.map((f) => (
+            <details name="faq-home">
+              <summary>
+                {f.domanda}
+                <span class="segno" aria-hidden="true" />
+              </summary>
+              <p class="risposta">{f.risposta}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Visita />
+</Base>
+
+<style>
+  .eroe {
+    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  }
+  .eroe__griglia {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 64rem) {
+    .eroe__griglia {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: clamp(3rem, 5vw, 6rem);
+      align-items: stretch;
+      min-height: min(calc(100svh - var(--header-h) - 4rem), 46rem);
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .eroe__griglia {
+      gap: var(--s-5);
+    }
+    .eroe__griglia > .eroe__testo {
+      display: contents;
+    }
+    .eroe__griglia .eroe__azioni {
+      margin-bottom: var(--s-3);
+    }
+    .eroe__griglia > .eroe__foto {
+      order: 5;
+    }
+    .eroe__griglia .eroe__info {
+      order: 6;
+      margin-top: 0;
+    }
+    .eroe__griglia .etichetta,
+    .eroe__griglia .eroe__azioni {
+      justify-self: start;
+    }
+  }
+  .eroe__testo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-5);
+  }
+  @media (min-width: 64rem) {
+    .eroe__testo {
+      padding-top: clamp(1rem, 3vh, 3rem);
+    }
+  }
+  .eroe h1 {
+    font-size: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  }
+  .eroe__azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .eroe__foto {
+    aspect-ratio: 4 / 3;
+  }
+  @media (min-width: 64rem) {
+    .eroe__foto {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 34rem;
+    }
+  }
+  .eroe__foto :global(img) {
+    object-position: 38% 60%;
+  }
+  .eroe__info {
+    align-self: stretch;
+    display: grid;
+    margin: var(--s-4) 0 0;
+    border-top: 1px solid var(--grigio-200);
+  }
+  @media (min-width: 64rem) {
+    .eroe__info {
+      margin-top: auto;
+    }
+  }
+  .eroe__info > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--grigio-200);
+  }
+  .eroe__info dt {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--grigio-500);
+  }
+  .eroe__info dd {
+    margin: 0;
+    font-size: var(--t-s);
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .eroe__info a {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--durata) var(--curva);
+  }
+  .eroe__info a:hover {
+    background-size: 100% 1px;
+  }
+
+  .griglia-prodotti {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+  }
+  @media (min-width: 64rem) {
+    .griglia-prodotti {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .nota-catalogo {
+    margin-top: var(--s-5);
+  }
+  /* Mobile: in evidenza diventa una fila da scorrere col pollice */
+  @media (max-width: 47.99rem) {
+    .griglia-prodotti {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 64%;
+      gap: 0.75rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--margine);
+      margin-inline: calc(-1 * var(--margine));
+      padding: 0.25rem var(--margine) 0.5rem;
+      scrollbar-width: none;
+    }
+    .griglia-prodotti::-webkit-scrollbar {
+      display: none;
+    }
+    .griglia-prodotti > :global(li) {
+      scroll-snap-align: start;
+    }
+    .eroe__azioni .btn {
+      flex: 1 1 100%;
+    }
+    .eroe__info > div {
+      grid-template-columns: 5.75rem minmax(0, 1fr);
+      padding: 0.75rem 0;
+    }
+    .passi__lista {
+      gap: var(--s-5);
+    }
+    .passo {
+      gap: 0.5rem;
+      padding-top: var(--s-4);
+    }
+    .passo h3 {
+      font-size: var(--t-l);
+    }
+    .passo p {
+      font-size: var(--t-s);
+    }
+    .passi .btn {
+      width: 100%;
+    }
+  }
+
+  .passi__lista {
+    display: grid;
+    gap: var(--s-6);
+    margin-bottom: var(--s-7);
+    counter-reset: passi;
+  }
+  @media (min-width: 52rem) {
+    .passi__lista {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-6);
+    }
+  }
+  .passo {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--grafite-3);
+    position: relative;
+    --avanzamento: 1;
+  }
+  /* Barra di avanzamento: 1 di 3 appena iniziata, 2 di 3 oltre metà, 3 di 3 completa */
+  .passo::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--arancio);
+    transform: scaleX(var(--avanzamento, 1));
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .passo:not(.entrato)::before {
+      transform: scaleX(0);
+    }
+    .js .passo.entrato::before {
+      animation: avanza 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation-delay: calc(var(--ritardo, 0) * 160ms + 200ms);
+    }
+    @keyframes avanza {
+      from {
+        transform: scaleX(0);
+      }
+    }
+  }
+  .passo__num {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-weight: 650;
+    font-size: var(--t-xs);
+    letter-spacing: 0.14em;
+    color: var(--arancio);
+    font-variant-numeric: tabular-nums;
+  }
+  .passo h3 {
+    font-size: var(--t-xl);
+  }
+  .passo p {
+    color: var(--grigio-300);
+  }
+
+  .galleria {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 72%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margine);
+    padding-inline: var(--margine);
+    scrollbar-width: none;
+  }
+  .galleria:focus-visible {
+    outline: 3px solid var(--arancio);
+    outline-offset: 4px;
+  }
+  .galleria::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .galleria {
+      grid-auto-columns: 40%;
+    }
+  }
+  @media (min-width: 64rem) {
+    .galleria {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(0.75rem, 0.5rem + 0.6vw, 1.25rem);
+      max-width: calc(var(--larghezza) + 2 * var(--margine));
+      margin-inline: auto;
+      overflow: visible;
+    }
+  }
+  .galleria li {
+    scroll-snap-align: start;
+  }
+  .galleria figure {
+    margin: 0;
+  }
+  .galleria__foto {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: var(--carta);
+  }
+  .galleria__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--curva);
+  }
+  .galleria li:hover .galleria__foto :global(img) {
+    transform: scale(1.035);
+  }
+  .galleria figcaption {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-top: 0.85rem;
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+  .galleria__num {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    color: var(--arancio-scuro);
+  }
+
+  .faq-griglia {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 64rem) {
+    .faq-griglia {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: var(--s-8);
+      align-items: start;
+    }
+    .faq-griglia .testata-sezione {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  /* Indicatore di scorrimento della galleria (solo dove la galleria scorre) */
+  .galleria__avanzamento {
+    position: relative;
+    height: 2px;
+    margin: var(--s-4) var(--margine) 0;
+    background: var(--grigio-200);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .galleria__avanzamento span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--porzione, 40%);
+    background: var(--grafite);
+    border-radius: 2px;
+    transform: translateX(calc(var(--progresso, 0) * (100cqw - 100%)));
+  }
+  .galleria__avanzamento {
+    container-type: inline-size;
+  }
+  @media (min-width: 64rem) {
+    .galleria__avanzamento {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Galleria: la barretta sotto segue lo scorrimento orizzontale
+  const galleria = document.querySelector<HTMLElement>('.galleria');
+  const barra = document.querySelector<HTMLElement>('[data-galleria-barra]');
+  if (galleria && barra) {
+    let attesa = 0;
+    const aggiorna = () => {
+      attesa = 0;
+      const max = galleria.scrollWidth - galleria.clientWidth;
+      barra.style.setProperty('--porzione', `${Math.max(12, (galleria.clientWidth / galleria.scrollWidth) * 100)}%`);
+      barra.style.setProperty('--progresso', String(max > 0 ? galleria.scrollLeft / max : 0));
+    };
+    galleria.addEventListener('scroll', () => (attesa ||= requestAnimationFrame(aggiorna)), { passive: true });
+    addEventListener('resize', aggiorna);
+    aggiorna();
+  }
+</script>

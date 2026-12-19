@@ -1,0 +1,118 @@
+---
+import { NEGOZIO, GIORNI } from '../data/negozio';
+import { etichettaFasce } from '../lib/orari';
+
+interface Props {
+  scuro?: boolean;
+  compatto?: boolean;
+}
+const { scuro = false, compatto = false } = Astro.props;
+const giorni = [1, 2, 3, 4, 5, 6, 7];
+---
+
+<div class:list={['orari', { 'orari--scuro': scuro, 'orari--compatto': compatto }]}>
+  {
+    NEGOZIO.orari.mostraStatoApertura && (
+      <p class="orari__stato" data-apertura-stato hidden>
+        <span data-apertura-testo />
+      </p>
+    )
+  }
+  <table>
+    <caption class="visualmente-nascosto">Orari di apertura</caption>
+    <tbody>
+      {
+        giorni.map((g) => (
+          <tr data-giorno={g}>
+            <th scope="row">{GIORNI[g]}</th>
+            <td>{etichettaFasce(NEGOZIO.orari.settimana[g] ?? [])}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="orari__nota" data-apertura-eccezione>
+    Valgono gli orari ordinari: festività e chiusure straordinarie possono variare.
+  </p>
+</div>
+
+<style>
+  .orari {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-s);
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--grigio-200);
+    text-align: left;
+    font-weight: 400;
+    vertical-align: top;
+  }
+  td {
+    text-align: right;
+    color: var(--grigio-700);
+  }
+  tr.oggi th,
+  tr.oggi td {
+    font-weight: 650;
+    color: var(--grafite);
+  }
+  tr.oggi th {
+    position: relative;
+  }
+  tr.oggi th::before {
+    content: '';
+    position: absolute;
+    left: -0.9rem;
+    top: 50%;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--arancio);
+    translate: 0 -50%;
+  }
+  .orari__stato {
+    font-size: var(--t-s);
+    font-weight: 600;
+    color: var(--grigio-700);
+  }
+  .orari__stato[data-stato='aperto'] {
+    color: var(--verde-ok);
+  }
+  .orari__nota {
+    font-size: var(--t-xs);
+    color: var(--grigio-500);
+  }
+  .orari--scuro th,
+  .orari--scuro td {
+    border-color: var(--grafite-3);
+  }
+  .orari--scuro td {
+    color: var(--grigio-300);
+  }
+  .orari--scuro tr.oggi th,
+  .orari--scuro tr.oggi td {
+    color: var(--bianco-caldo);
+  }
+  .orari--scuro .orari__nota {
+    color: var(--grigio-300);
+  }
+  .orari--scuro .orari__stato {
+    color: var(--grigio-300);
+  }
+  .orari--scuro .orari__stato[data-stato='aperto'] {
+    color: #6fd3a0;
+  }
+  .orari--compatto th,
+  .orari--compatto td {
+    padding: 0.4rem 0;
+  }
+</style>

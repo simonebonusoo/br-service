@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { NEGOZIO, INDIRIZZO_COMPLETO } from '../data/negozio';
+---
+
+<Base
+  titolo="Privacy"
+  descrizione="Come il sito di BR Service tratta i dati: nessun cookie di profilazione, nessun analytics, preventivo conservato solo sul tuo dispositivo."
+  percorso="/privacy/"
+>
+  <article class="contenitore testo-legale">
+    <p class="etichetta">Informativa</p>
+    <h1>Privacy</h1>
+    <p class="introduzione">In breve: questo sito non usa cookie di profilazione, non usa strumenti di statistica e non riceve i dati che inserisci nel preventivo. Li invii tu, quando e se vuoi.</p>
+
+    <h2>Titolare del trattamento</h2>
+    <p>{NEGOZIO.ragioneSociale.valore}, {INDIRIZZO_COMPLETO}, P. IVA {NEGOZIO.partitaIva.valore}. Email: <a href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a>.</p>
+
+    <h2>Cosa succede quando navighi</h2>
+    <p>Il sito è composto da pagine statiche. Non installa cookie, non usa analytics, pixel pubblicitari, mappe incorporate né caratteri tipografici caricati da servizi esterni. Il fornitore di hosting può registrare nei propri log tecnici dati come indirizzo IP, data e pagina richiesta, per sicurezza e funzionamento del servizio.</p>
+
+    <h2>Il preventivo online</h2>
+    <ul>
+      <li>Le scelte, le descrizioni e il nome facoltativo restano nella memoria di sessione del tuo browser (<em>sessionStorage</em>), così non le perdi passando da una pagina all’altra. Si cancellano chiudendo la scheda o con “Ricomincia da capo”.</li>
+      <li>Le foto restano sul tuo dispositivo: il sito non le carica su alcun server, non le inserisce nell’indirizzo della pagina e le dimentica quando chiudi la pagina.</li>
+      <li>L’indirizzo della pagina non contiene mai i tuoi dati personali.</li>
+    </ul>
+
+    <h2>Quando scegli WhatsApp, il telefono o l’email</h2>
+    <p>Premendo “Continua su WhatsApp” si apre WhatsApp con il testo del riepilogo già scritto: l’invio avviene solo se lo confermi tu nell’app. Da quel momento il messaggio è trattato da WhatsApp (Meta) secondo le sue condizioni e dal negozio per risponderti. Lo stesso vale per le email e le telefonate. Il negozio usa questi dati solo per rispondere alla richiesta e per gli eventuali adempimenti di vendita o riparazione.</p>
+
+    <h2>Collegamenti esterni</h2>
+    <p>I pulsanti per le indicazioni stradali aprono Google Maps o Mappe Apple in una nuova scheda solo quando li tocchi. Le schede prodotto citano pagine Vorwerk come fonte delle compatibilità.</p>
+
+    <h2>I tuoi diritti</h2>
+    <p>Puoi chiedere al negozio accesso, rettifica o cancellazione dei dati che gli hai inviato e opporti al trattamento, scrivendo all’indirizzo indicato sopra. Puoi anche rivolgerti al Garante per la protezione dei dati personali.</p>
+
+    <p class="piccolo">Ultimo aggiornamento: dicembre 2026.</p>
+  </article>
+</Base>
+
+<style>
+  .testo-legale {
+    max-width: calc(46rem + 2 * var(--margine));
+    padding-block: clamp(2rem, 1.5rem + 3vw, 4.5rem) var(--sezione);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .testo-legale h1 {
+    font-size: var(--t-2xl);
+  }
+  .testo-legale h2 {
+    margin-top: var(--s-5);
+    font-size: var(--t-l);
+  }
+  .testo-legale p,
+  .testo-legale li {
+    color: var(--grigio-700);
+  }
+  .testo-legale ul {
+    display: grid;
+    gap: var(--s-2);
+    padding-left: 1.2rem;
+  }
+</style>

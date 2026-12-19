@@ -1,0 +1,21 @@
+# Il repository contiene SOLO il codice del sito (cartella sito/) e i file di progetto.
+# Tutto il resto della cartella resta locale: archivio 2023, materiali recuperati,
+# note interne, impostazioni personali. Il repository è pubblico.
+/*
+!/.gitignore
+!/README.md
+!/CLAUDE.md
+!/sito/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Credenziali e configurazioni locali, ovunque
+.env
+.env.*
+*.pem
+*.key
+.vercel/
+.claude/

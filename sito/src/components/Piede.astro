@@ -1,0 +1,301 @@
+---
+import Logo from './Logo.astro';
+import Icona from './Icona.astro';
+import { NEGOZIO, LINK_MAPPA } from '../data/negozio';
+import { etichettaFasce } from '../lib/orari';
+const anno = new Date().getFullYear();
+const o = NEGOZIO.orari.settimana;
+const righeOrari = [
+  { giorni: 'Lun – Ven', fasce: etichettaFasce(o[1] ?? []) },
+  { giorni: 'Sabato', fasce: etichettaFasce(o[6] ?? []) },
+  { giorni: 'Domenica', fasce: etichettaFasce(o[7] ?? []) },
+];
+---
+
+<footer class="piede su-scuro">
+  <div class="contenitore">
+    <div class="piede__invito">
+      <p class="piede__frase">Hai un Folletto o un Bimby <span>da sistemare?</span></p>
+      <a class="btn btn--primario" href="/preventivo/">Richiedi preventivo <Icona nome="freccia" class="icona freccia" /></a>
+    </div>
+
+    <div class="piede__griglia">
+      <div class="piede__marchio">
+        <Logo variante="scuro" larghezza={170} carica="lazy" />
+        <p>Ricambi, assistenza e rigenerati per Folletto e Bimby.</p>
+      </div>
+
+      <div class="piede__col">
+        <h2 class="piede__titolo">Negozio</h2>
+        <address>{NEGOZIO.indirizzo.via}<br />{NEGOZIO.indirizzo.cap} {NEGOZIO.indirizzo.citta} ({NEGOZIO.indirizzo.provincia})</address>
+        <a class="piede__link-forte" href={LINK_MAPPA} target="_blank" rel="noopener">Indicazioni <Icona nome="frecciaSu" /></a>
+      </div>
+
+      <div class="piede__col">
+        <h2 class="piede__titolo">Orari</h2>
+        <dl class="piede__orari">
+          {
+            righeOrari.map((r) => (
+              <div>
+                <dt>{r.giorni}</dt>
+                <dd>
+                  {r.fasce.split(' · ').map((f, i) => (
+                    <>
+                      {i > 0 && <span class="piede__sep"> · </span>}
+                      <span class="piede__fascia">{f}</span>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="piede__col">
+        <h2 class="piede__titolo">Contatti</h2>
+        <ul role="list" class="piede__lista">
+          <li><a href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a></li>
+          <li><a href={`tel:${NEGOZIO.cellulare.e164}`}>{NEGOZIO.cellulare.visualizzato}</a></li>
+          <li><a href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a></li>
+        </ul>
+      </div>
+
+      <nav class="piede__col" aria-label="Sito">
+        <h2 class="piede__titolo">Esplora</h2>
+        <ul role="list" class="piede__lista">
+          <li><a href="/">Home</a></li>
+          <li><a href="/servizi/">Servizi</a></li>
+          <li><a href="/catalogo/">Catalogo</a></li>
+          <li><a href="/preventivo/">Preventivo</a></li>
+          <li><a href="/contatti/">Contatti</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="piede__basso">
+      <p>© {anno} BR Service · P. IVA {NEGOZIO.partitaIva.valore}</p>
+      <p><a href="/privacy/">Privacy</a></p>
+      <p class="piede__marchi">Folletto, Bimby e Vorwerk sono marchi dei rispettivi titolari, citati per indicare i prodotti trattati.</p>
+      <p class="piede__credito">Powered by <a href="https://bnsstudio.it" target="_blank" rel="noopener">BnsStudio</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .piede {
+    padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem) var(--s-6);
+    margin-top: auto;
+  }
+  .piede__invito {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5) var(--s-7);
+    align-items: end;
+    justify-content: space-between;
+    padding-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+    border-bottom: 1px solid var(--grafite-3);
+  }
+  .piede__frase {
+    max-width: 18ch;
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 112;
+    font-weight: 760;
+    font-size: var(--t-2xl);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .piede__frase span {
+    color: var(--grigio-300);
+  }
+  .piede__griglia {
+    display: grid;
+    gap: var(--s-6);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+  @media (min-width: 64rem) {
+    .piede__griglia {
+      grid-template-columns: 1.5fr 1fr 1.2fr 1.1fr 0.8fr;
+    }
+  }
+  .piede__marchio {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    justify-items: start;
+    color: var(--grigio-300);
+    font-size: var(--t-s);
+  }
+  @media (min-width: 64rem) {
+    .piede__marchio {
+      grid-column: auto;
+    }
+  }
+  .piede__marchio :global(.logo) {
+    width: 170px;
+    height: auto;
+  }
+  .piede__marchio p {
+    max-width: 16rem;
+  }
+  .piede__col {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    font-size: var(--t-s);
+  }
+  .piede__titolo {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-size: 0.6875rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--grigio-300);
+    line-height: 1.4;
+  }
+  address {
+    font-style: normal;
+    line-height: 1.55;
+  }
+  .piede__link-forte {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--arancio);
+  }
+  .piede__link-forte :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .piede__orari {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .piede__orari div {
+    display: grid;
+    gap: 0.05rem;
+  }
+  .piede__orari dt {
+    color: var(--grigio-300);
+    font-size: var(--t-xs);
+  }
+  .piede__orari dd {
+    margin: 0;
+  }
+  .piede__lista {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .piede__lista a {
+    display: inline-block;
+    padding: 0.2rem 0;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--durata) var(--curva), color var(--durata-breve) ease;
+  }
+  .piede__lista a:hover {
+    color: var(--arancio);
+    background-size: 100% 1px;
+  }
+  .piede__basso {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--grafite-3);
+    font-size: var(--t-xs);
+    color: var(--grigio-300);
+  }
+  .piede__basso a {
+    color: var(--bianco-caldo);
+  }
+  .piede__marchi {
+    flex-basis: 100%;
+  }
+  .piede__credito {
+    flex-basis: 100%;
+    color: var(--grigio-300);
+  }
+  .piede__credito a {
+    font-weight: 650;
+    text-decoration-color: var(--arancio);
+    text-underline-offset: 3px;
+  }
+  @media (min-width: 64rem) {
+    .piede__marchi {
+      flex-basis: auto;
+      margin-left: auto;
+    }
+    .piede__credito {
+      text-align: right;
+    }
+  }
+  .piede__fascia {
+    white-space: nowrap;
+  }
+
+  /* Mobile: colonne a tutta larghezza, righe chiare, bersagli comodi */
+  @media (max-width: 47.99rem) {
+    .piede__invito {
+      align-items: stretch;
+    }
+    .piede__invito .btn {
+      flex: 1 1 100%;
+    }
+    .piede__frase {
+      max-width: none;
+      font-size: 2rem;
+    }
+    .piede__griglia {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-block: var(--s-6) var(--s-5);
+    }
+    .piede__marchio {
+      padding-bottom: var(--s-6);
+    }
+    .piede__col {
+      padding-block: var(--s-5);
+      border-top: 1px solid var(--grafite-3);
+    }
+    .piede__orari div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: baseline;
+    }
+    .piede__orari dt {
+      font-size: var(--t-s);
+    }
+    .piede__orari dd {
+      text-align: right;
+    }
+    .piede__lista a,
+    .piede__link-forte {
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+      padding: 0;
+    }
+    nav.piede__col .piede__lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1rem;
+    }
+    .piede__basso {
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .piede__basso a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+</style>

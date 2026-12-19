@@ -1,0 +1,400 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import Orari from '../components/Orari.astro';
+import { NEGOZIO, INDIRIZZO_COMPLETO, LINK_MAPPA, LINK_MAPPA_APPLE, numeroWhatsApp } from '../data/negozio';
+import { datiBriciole, datiNegozio } from '../lib/seo';
+import facciata from '../assets/foto/negozio-facciata.jpg';
+import ingresso from '../assets/foto/negozio-ingresso.jpg';
+
+const wa = numeroWhatsApp();
+---
+
+<Base
+  titolo="Contatti e orari"
+  descrizione={`BR Service, ${INDIRIZZO_COMPLETO}. Telefono, email, orari di apertura e indicazioni stradali per raggiungere il negozio.`}
+  percorso="/contatti/"
+  sezioneAttiva="contatti"
+  datiStrutturati={[datiNegozio(), datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Contatti', url: '/contatti/' }])]}
+>
+  <section class="testata-pagina contenitore" aria-labelledby="contatti-titolo">
+    <div>
+      <p class="etichetta" data-entra>Contatti</p>
+      <h1 id="contatti-titolo" data-entra style="--ritardo:1">Vieni a trovarci <span class="accento">a Nardò.</span></h1>
+    </div>
+    <p class="introduzione" data-entra style="--ritardo:2">Passa in negozio, chiamaci o prepara la richiesta online. Per un guasto porta l’apparecchio con il cavo; per un ricambio, il modello o il pezzo vecchio.</p>
+  </section>
+
+  <div class="contenitore azioni-rapide" data-entra>
+    <a class="btn btn--primario" href={`tel:${NEGOZIO.telefono.valore.e164}`}><Icona nome="telefono" /> Chiama</a>
+    <a class="btn btn--contorno" href={LINK_MAPPA} target="_blank" rel="noopener"><Icona nome="luogo" /> Indicazioni</a>
+  </div>
+
+  <section class="contenitore contatti" aria-label="Recapiti">
+    <dl class="elenco" data-entra>
+      <div class="voce">
+        <dt>Indirizzo</dt>
+        <dd>
+          <address class="voce__valore">{NEGOZIO.indirizzo.via}<br />{NEGOZIO.indirizzo.cap} {NEGOZIO.indirizzo.citta} ({NEGOZIO.indirizzo.provincia})</address>
+          <p class="voce__azioni">
+            <a href={LINK_MAPPA} target="_blank" rel="noopener">Google Maps <Icona nome="frecciaSu" /></a>
+            <a href={LINK_MAPPA_APPLE} target="_blank" rel="noopener">Mappe di Apple <Icona nome="frecciaSu" /></a>
+          </p>
+        </dd>
+      </div>
+      <div class="voce">
+        <dt>Telefono</dt>
+        <dd>
+          <a class="voce__valore" href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a>
+          <br /><a class="voce__valore" href={`tel:${NEGOZIO.cellulare.e164}`}>{NEGOZIO.cellulare.visualizzato}</a>
+          <p class="voce__nota">Negli orari di apertura.</p>
+        </dd>
+      </div>
+      <div class="voce">
+        <dt>Email</dt>
+        <dd>
+          <a class="voce__valore" href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a>
+          <p class="voce__nota">Per richieste non urgenti.</p>
+        </dd>
+      </div>
+      <div class="voce">
+        <dt>WhatsApp</dt>
+        <dd>
+          {
+            wa ? (
+              <>
+                <a class="voce__valore" href={`https://wa.me/${wa}`} target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+                <p class="voce__nota">Per un preventivo completo usa il modulo: prepara il messaggio per te.</p>
+              </>
+            ) : (
+              <>
+                <p class="voce__valore voce__valore--attesa">In attivazione</p>
+                <p class="voce__nota">
+                  Il numero WhatsApp del negozio è in attesa di conferma. Intanto prepara il riepilogo nel <a href="/preventivo/">preventivo online</a> e chiamaci.
+                </p>
+              </>
+            )
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <aside class="orari-pannello" data-entra style="--ritardo:1" aria-labelledby="orari-titolo">
+      <h2 id="orari-titolo" class="orari-pannello__titolo">Orari di apertura</h2>
+      <Orari />
+    </aside>
+
+    <ul role="list" class="foto" aria-label="Il negozio" tabindex="0">
+      <li data-entra>
+        <figure>
+          <div class="foto__img">
+            <Image src={facciata} alt="Esterno del negozio con portici e insegne Folletto, Bimby e BR Service" widths={[480, 798]} sizes="(min-width: 64rem) 50vw, 100vw" loading="lazy" format="webp" />
+          </div>
+          <figcaption>Il fronte del negozio, sotto i portici</figcaption>
+        </figure>
+      </li>
+      <li data-entra style="--ritardo:1">
+        <figure>
+          <div class="foto__img">
+            <Image src={ingresso} alt="Porta d’ingresso con vetrofanie Folletto, Bimby e il logo BR Service" widths={[400, 737]} sizes="(min-width: 64rem) 50vw, 100vw" loading="lazy" format="webp" />
+          </div>
+          <figcaption>L’ingresso</figcaption>
+        </figure>
+      </li>
+    </ul>
+
+  </section>
+</Base>
+
+<style>
+  .contatti {
+    display: grid;
+    gap: var(--s-7) var(--s-8);
+    padding-bottom: var(--sezione);
+  }
+  @media (min-width: 64rem) {
+    .contatti {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .foto,
+    .dati-legali {
+      grid-column: 1 / -1;
+    }
+  }
+  .elenco {
+    margin: 0;
+    border-top: 1px solid var(--grafite);
+  }
+  .voce {
+    display: grid;
+    gap: 0.35rem 2rem;
+    padding: 1.35rem 0 1.5rem;
+    border-bottom: 1px solid var(--grigio-200);
+  }
+  @media (min-width: 40rem) {
+    .voce {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
+  }
+  .voce dt {
+    padding-top: 0.45rem;
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--grigio-500);
+  }
+  .voce dd {
+    display: grid;
+    gap: 0.45rem;
+    justify-items: start;
+    margin: 0;
+  }
+  .voce__valore {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 106;
+    font-weight: 650;
+    font-size: var(--t-l);
+    font-style: normal;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+  a.voce__valore {
+    background: linear-gradient(var(--arancio), var(--arancio)) 0 100% / 100% 2px no-repeat;
+    transition: color var(--durata-breve) ease;
+  }
+  a.voce__valore:hover {
+    color: var(--arancio-scuro);
+  }
+  .voce__valore--attesa {
+    color: var(--grigio-500);
+  }
+  .voce__nota {
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+  .voce__azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .voce__azioni a {
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: center;
+    font-weight: 600;
+    font-size: var(--t-s);
+  }
+  .voce__azioni :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--arancio-scuro);
+  }
+  .orari-pannello {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: 0.75rem;
+  }
+  @media (min-width: 64rem) {
+    .orari-pannello {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .orari-pannello__titolo {
+    font-size: var(--t-l);
+    margin-bottom: var(--s-2);
+  }
+  .foto {
+    display: grid;
+    gap: clamp(0.75rem, 0.5rem + 0.6vw, 1.25rem);
+  }
+  @media (min-width: 48rem) {
+    .foto {
+      grid-template-columns: 1.6fr 1fr;
+    }
+  }
+  .foto figure {
+    margin: 0;
+  }
+  .foto__img {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: var(--carta);
+  }
+  .foto__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .foto li:last-child .foto__img {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  @media (max-width: 47.99rem) {
+    .foto li:last-child .foto__img {
+      aspect-ratio: 4 / 5;
+    }
+  }
+  .foto li:last-child figure {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    height: 100%;
+  }
+  .foto figcaption {
+    padding-top: 0.75rem;
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+  .dati-legali {
+      grid-column: 1 / -1;
+    }
+  }
+  .schede {
+    display: grid;
+    gap: var(--s-4);
+  }
+  @media (min-width: 40rem) {
+    .schede {
+      grid-template-columns: 1fr 1fr;
+    }
+    .recapito--grande,
+    .recapito--orari {
+      grid-column: 1 / -1;
+    }
+  }
+  .recapito {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: var(--raggio-l);
+  }
+  .recapito__icona {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--raggio);
+    background: var(--arancio);
+    color: var(--grafite);
+  }
+  .recapito__titolo {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-size: var(--t-xs);
+    font-weight: 640;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--grigio-700);
+  }
+  .recapito__valore {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 106;
+    font-weight: 650;
+    font-size: var(--t-l);
+    font-style: normal;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .recapito__link {
+    text-decoration: none;
+    background-image: linear-gradient(var(--arancio), var(--arancio));
+    background-size: 100% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    justify-self: start;
+  }
+  .recapito__link:hover {
+    color: var(--arancio-scuro);
+  }
+  .recapito--grande .recapito__valore {
+    font-size: var(--t-2xl);
+  }
+  .recapito__attesa {
+    color: var(--grigio-500);
+  }
+  .recapito__azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .foto {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 64rem) {
+    .foto {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .foto .cornice {
+    aspect-ratio: 2 / 1;
+  }
+  .foto .foto__ingresso {
+    aspect-ratio: 4 / 4.2;
+  }
+  .dati-legali {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--grigio-200);
+    font-size: var(--t-s);
+  }
+  .dati-legali dt {
+    font-size: var(--t-xs);
+    color: var(--grigio-500);
+  }
+  .azioni-rapide {
+    display: none;
+  }
+  @media (max-width: 47.99rem) {
+    .azioni-rapide {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.625rem;
+      margin-bottom: var(--s-6);
+    }
+    .voce {
+      padding: 1.1rem 0 1.2rem;
+    }
+    .voce dt {
+      padding-top: 0;
+    }
+    .foto {
+      grid-auto-flow: column;
+      grid-auto-columns: 84%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--margine);
+      margin-inline: calc(-1 * var(--margine));
+      padding-inline: var(--margine);
+      scrollbar-width: none;
+    }
+    .foto li {
+      scroll-snap-align: start;
+    }
+    .foto li:last-child .foto__img,
+    .foto__img {
+      aspect-ratio: 4 / 5;
+      height: auto;
+    }
+  }
+</style>

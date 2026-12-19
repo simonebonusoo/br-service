@@ -1,0 +1,556 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icona from '../../components/Icona.astro';
+import FotoInArrivo from '../../components/FotoInArrivo.astro';
+import SchedaProdotto from '../../components/SchedaProdotto.astro';
+import { IMMAGINI_PRODOTTI } from '../../data/immagini';
+import { LINEE, PRODOTTI_PUBBLICATI, STATI, type Prodotto } from '../../data/prodotti';
+import { LISTINO_ARTICOLI } from '../../data/listino';
+import { etichettaPrezzoBreve, prezzoEffettivo } from '../../lib/prezzi';
+import logoSito from '../../assets/marchio/logo-su-chiaro.png';
+import { datiBriciole, datiNegozio } from '../../lib/seo';
+import { NEGOZIO } from '../../data/negozio';
+
+export function getStaticPaths() {
+  return PRODOTTI_PUBBLICATI.map((p) => ({ params: { slug: p.slug }, props: { prodotto: p } }));
+}
+
+interface Props {
+  prodotto: Prodotto;
+}
+const { prodotto: p } = Astro.props;
+const img = IMMAGINI_PRODOTTI[p.id];
+const grande = await getImage({ src: img?.src ?? logoSito, format: 'webp' });
+const prezzo = prezzoEffettivo(LISTINO_ARTICOLI[p.id]);
+const etichetta = etichettaPrezzoBreve(prezzo);
+const correlati = p.correlati.map((id) => PRODOTTI_PUBBLICATI.find((x) => x.id === id)).filter((x) => x !== undefined);
+const altri = PRODOTTI_PUBBLICATI.filter((x) => x.linea === p.linea && x.id !== p.id && !p.correlati.includes(x.id)).slice(0, 4 - correlati.length);
+
+const prodottoLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.nome,
+  model: p.modello,
+  brand: { '@type': 'Brand', name: p.marca },
+  ...(img ? { image: new URL(grande.src, NEGOZIO.sito).href } : {}),
+  description: p.descrizione.join(' '),
+  itemCondition: p.stato === 'rigenerato' ? 'https://schema.org/RefurbishedCondition' : 'https://schema.org/NewCondition',
+};
+// Offerta solo con prezzo certo e approvato.
+if (prezzo.tipo === 'fisso') {
+  prodottoLd.offers = {
+    '@type': 'Offer',
+    price: (prezzo.centesimi / 100).toFixed(2),
+    priceCurrency: 'EUR',
+    seller: { '@id': `${NEGOZIO.sito}/#negozio` },
+  };
+} else if (prezzo.tipo === 'intervallo') {
+  prodottoLd.offers = {
+    '@type': 'AggregateOffer',
+    lowPrice: (prezzo.minCentesimi / 100).toFixed(2),
+    highPrice: (prezzo.maxCentesimi / 100).toFixed(2),
+    priceCurrency: 'EUR',
+    seller: { '@id': `${NEGOZIO.sito}/#negozio` },
+  };
+}
+const titolo = `${p.nome} ${STATI[p.stato].toLowerCase()}`;
+---
+
+<Base
+  titolo={`${titolo} a Nardò`}
+  descrizione={`${p.nome} (${STATI[p.stato].toLowerCase()}) da BR Service a Nardò. ${p.sintesi} Aggiungilo al preventivo: prezzo e disponibilità li conferma il negozio.`}
+  percorso={`/catalogo/${p.slug}/`}
+  sezioneAttiva="catalogo"
+  datiStrutturati={[
+    datiNegozio(),
+    prodottoLd,
+    datiBriciole([
+      { nome: 'Home', url: '/' },
+      { nome: 'Catalogo', url: '/catalogo/' },
+      { nome: p.nome, url: `/catalogo/${p.slug}/` },
+    ]),
+  ]}
+>
+  <div class="contenitore">
+    <nav class="briciole" aria-label="Percorso">
+      <a href="/catalogo/" data-ritorno-catalogo><Icona nome="frecciaSx" /> Torna al catalogo</a>
+      <span aria-hidden="true">/</span>
+      <span>{LINEE[p.linea].nome}</span>
+    </nav>
+
+    <article class="prodotto" data-prodotto={p.id}>
+      <div class="galleria" data-entra>
+        {!img && (
+          <div class="galleria__principale galleria__principale--vuota">
+            <FotoInArrivo modello={p.modello} grande />
+          </div>
+          <p class="didascalia">La foto di questo modello arriva a breve: chiedi al negozio se vuoi vederlo prima.</p>
+        )}
+        {img && (<>
+        <button
+          type="button"
+          class:list={['galleria__principale', { 'galleria__principale--ambiente': !img.scontornata }]}
+          data-apri-zoom
+          aria-label={`Ingrandisci la foto: ${img.alt}`}
+        >
+          <Image
+            src={img.src}
+            alt={img.alt}
+            widths={[360, 540, 720]}
+            sizes="(min-width: 64rem) 40vw, 90vw"
+            loading="eager"
+            fetchpriority="high"
+            format="webp"
+          />
+          <span class="galleria__zoom" aria-hidden="true"><Icona nome="zoom" /></span>
+        </button>
+        <p class="didascalia">{p.fotoFonte.startsWith('Fotogramma') ? 'Foto del modello dal video del negozio.' : 'Foto scattata in negozio.'}</p>
+        <dialog class="zoom" data-zoom aria-label={`Foto ingrandita: ${p.nome}`}>
+          <form method="dialog">
+            <button class="zoom__chiudi" aria-label="Chiudi l’ingrandimento"><Icona nome="chiudi" /></button>
+          </form>
+          <img src={grande.src} width={grande.attributes.width} height={grande.attributes.height} alt={img.alt} loading="lazy" decoding="async" />
+        </dialog>
+        </>)}
+      </div>
+
+      <div class="info">
+        <div class="info__testa" data-entra style="--ritardo:1">
+          <p class="info__marca">{p.marca} · Modello <strong>{p.modello}</strong> · <span class:list={['info__stato', `info__stato--${p.stato}`]}>{STATI[p.stato]}</span></p>
+          <h1>{p.nome}</h1>
+          <p class="info__sintesi">{p.sintesi}</p>
+        </div>
+
+        <div class="acquisto" data-entra style="--ritardo:2">
+          <p class="acquisto__prezzo">{etichetta}</p>
+          <p class="piccolo">
+            {
+              prezzo.tipo === 'da-valutare'
+                ? 'Il negozio ti conferma prezzo, condizioni e disponibilità del pezzo. Nessun pagamento online.'
+                : 'Prezzo indicativo del negozio. Disponibilità e ritiro si concordano in negozio.'
+            }
+          </p>
+          <form class="acquisto__form" action="/preventivo/" method="get" data-aggiungi data-id={p.id} data-nome={p.nome} data-max={p.quantitaMassima}>
+            <input type="hidden" name="articolo" value={p.id} />
+            <div class="acquisto__qta">
+              <label for="quantita" class="legenda">Quantità</label>
+              <div class="quantita">
+                <button type="button" data-meno aria-label="Diminuisci la quantità"><Icona nome="meno" /></button>
+                <input id="quantita" name="quantita" type="number" inputmode="numeric" min="1" max={p.quantitaMassima} step="1" value="1" aria-describedby="quantita-errore quantita-aiuto" />
+                <button type="button" data-piu aria-label="Aumenta la quantità"><Icona nome="piu" /></button>
+              </div>
+              <p id="quantita-aiuto" class="aiuto">Massimo {p.quantitaMassima} per richiesta.</p>
+              <p id="quantita-errore" class="errore" aria-live="polite"></p>
+            </div>
+            <button type="submit" class="btn btn--primario btn--largo" data-aggiungi-btn>
+              <Icona nome="piu" /> <span data-aggiungi-testo>Aggiungi al preventivo</span>
+            </button>
+          </form>
+          <a class="link-freccia" href={`/preventivo/?articolo=${p.id}`} data-vai-preventivo>Richiedi subito il preventivo <Icona nome="freccia" /></a>
+        </div>
+
+        <div class="dettagli" data-entra style="--ritardo:3">
+          <section aria-labelledby="desc-titolo">
+            <h2 id="desc-titolo" class="dettagli__titolo">Descrizione</h2>
+            {p.descrizione.map((d) => <p>{d}</p>)}
+          </section>
+          <section aria-labelledby="incluso-titolo">
+            <h2 id="incluso-titolo" class="dettagli__titolo">Cosa è incluso</h2>
+            <ul class="spunte">
+              {p.incluso.map((d) => <li><Icona nome="spunta" />{d}</li>)}
+            </ul>
+          </section>
+          {
+            p.compatibilita && (
+              <section aria-labelledby="compat-titolo">
+                <h2 id="compat-titolo" class="dettagli__titolo">Compatibilità verificata</h2>
+                <p>{p.compatibilita.nota}</p>
+                <ul role="list" class="modelli">
+                  {p.compatibilita.modelli.map((m) => <li>{m}</li>)}
+                </ul>
+                <p class="piccolo">
+                  Fonte:{' '}
+                  <a href={p.compatibilita.fonte.url} target="_blank" rel="noopener">
+                    {p.compatibilita.fonte.titolo}
+                  </a>
+                  , consultata il {new Date(p.compatibilita.fonte.consultata).toLocaleDateString('it-IT')}.
+                </p>
+              </section>
+            )
+          }
+          <section aria-labelledby="ritiro-titolo">
+            <h2 id="ritiro-titolo" class="dettagli__titolo">Disponibilità e ritiro</h2>
+            <p>Il preventivo non è un ordine. Il negozio ti conferma disponibilità e prezzo; poi concordi pagamento e ritiro in {NEGOZIO.indirizzo.via}, a {NEGOZIO.indirizzo.citta}.</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  {
+    (correlati.length > 0 || altri.length > 0) && (
+      <section class="sezione su-carta correlati" aria-labelledby="correlati-titolo">
+        <div class="contenitore">
+          <div class="testata-sezione">
+            <p class="etichetta">{p.linea === 'consumabili' ? 'Apparecchi compatibili' : correlati.length ? 'Alternative compatibili' : 'Della stessa linea'}</p>
+            <h2 id="correlati-titolo">
+              {p.linea === 'consumabili' ? (
+                <>
+                  Pensati per <span class="accento">questi Folletto.</span>
+                </>
+              ) : correlati.length ? (
+                <>
+                  Stessi consumabili, <span class="accento">altre scelte.</span>
+                </>
+              ) : (
+                <>
+                  Altri modelli <span class="accento">{LINEE[p.linea].nome}.</span>
+                </>
+              )}
+            </h2>
+            {correlati.length > 0 && p.compatibilita && <p class="piccolo">Collegati perché usano gli stessi consumabili secondo la fonte Vorwerk indicata nella scheda.</p>}
+          </div>
+          <ul role="list" class="griglia-correlati">
+            {[...correlati, ...altri].map((c, i) => <SchedaProdotto prodotto={c} ordine={i} />)}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+  <div class="barra-acquisto" data-barra-acquisto hidden inert>
+    <div class="barra-acquisto__testo">
+      <p class="barra-acquisto__nome">{p.nome}</p>
+      <p class="barra-acquisto__prezzo">{etichetta}</p>
+    </div>
+    <button type="button" class="btn btn--primario"><Icona nome="piu" /> Aggiungi</button>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/prodotto';
+</script>
+
+<script>
+  // Mobile: barra d’acquisto fissa in basso quando il riquadro principale esce dallo schermo
+  const barra = document.querySelector<HTMLElement>('[data-barra-acquisto]');
+  const riquadro = document.querySelector<HTMLElement>('.acquisto');
+  const form = document.querySelector<HTMLFormElement>('[data-aggiungi]');
+  if (barra && riquadro && form && 'IntersectionObserver' in window) {
+    barra.hidden = false;
+    let sopra = false;
+    const aggiorna = (visibile: boolean) => {
+      barra.classList.toggle('visibile', !visibile && sopra);
+      barra.inert = visibile || !sopra;
+    };
+    new IntersectionObserver(([e]) => {
+      sopra = e.boundingClientRect.top < 0;
+      aggiorna(e.isIntersecting);
+    }).observe(riquadro);
+    barra.querySelector('button')?.addEventListener('click', () => form.requestSubmit());
+  }
+</script>
+
+<style>
+  .briciole {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: var(--s-5);
+    font-size: var(--t-s);
+    color: var(--grigio-500);
+  }
+  .briciole a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    color: var(--grafite);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .briciole a:hover {
+    text-decoration: underline;
+  }
+  .briciole :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .prodotto {
+    display: grid;
+    gap: var(--s-6);
+    padding-bottom: var(--sezione);
+  }
+  @media (min-width: 64rem) {
+    .prodotto {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 6rem);
+      align-items: start;
+    }
+    .galleria {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .galleria__principale--vuota {
+    padding: 0 !important;
+    cursor: default !important;
+    overflow: hidden;
+  }
+  .galleria__principale {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 4.4;
+    padding: 6% 18%;
+    border: 1px solid var(--grigio-200);
+    background: var(--bianco);
+    cursor: zoom-in;
+    clip-path: polygon(var(--taglio) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--taglio) * 1.4));
+  }
+  .galleria__principale img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .galleria__principale--ambiente {
+    padding: 0;
+  }
+  .galleria__principale--ambiente img {
+    object-fit: cover;
+  }
+  .galleria__zoom {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--grafite);
+    color: var(--bianco-caldo);
+    transition: transform var(--durata) var(--curva);
+  }
+  .galleria__principale:hover .galleria__zoom {
+    transform: scale(1.08);
+  }
+  .galleria__zoom :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .zoom {
+    width: min(56rem, 94vw);
+    max-height: 92dvh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raggio-l);
+    background: var(--bianco);
+    overflow: auto;
+  }
+  .zoom::backdrop {
+    background: rgb(28 27 32 / 0.78);
+  }
+  .zoom[open] {
+    animation: zoom-apri var(--durata) var(--curva);
+  }
+  @keyframes zoom-apri {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  .zoom img {
+    width: 100%;
+    height: auto;
+    max-height: 88dvh;
+    object-fit: contain;
+    cursor: zoom-out;
+  }
+  .zoom__chiudi {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--grafite);
+    color: var(--bianco-caldo);
+  }
+  .info {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .info__testa {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .info__stato {
+    font-weight: 650;
+    color: var(--grafite);
+  }
+  .info__stato--nuovo {
+    color: var(--verde-ok);
+  }
+  .info__marca {
+    font-size: var(--t-s);
+    color: var(--grigio-500);
+  }
+  .info__marca strong {
+    color: var(--grafite);
+  }
+  .info h1 {
+    font-size: var(--t-2xl);
+  }
+  .info__badge {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .info__sintesi {
+    font-size: var(--t-l);
+    color: var(--grigio-700);
+    line-height: 1.45;
+  }
+  .acquisto {
+    display: grid;
+    gap: var(--s-4);
+    padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: var(--raggio-l);
+    justify-items: start;
+  }
+  .acquisto__prezzo {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 110;
+    font-weight: 740;
+    font-size: var(--t-xl);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .acquisto__form {
+    display: grid;
+    gap: var(--s-4);
+    width: 100%;
+  }
+  .acquisto__qta {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+  }
+  [data-aggiungi-btn].fatto {
+    --btn-bg: var(--grafite);
+    --btn-fg: var(--bianco-caldo);
+  }
+  .dettagli {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .dettagli section {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--grigio-200);
+  }
+  .dettagli__titolo {
+    font-size: var(--t-l);
+    font-variation-settings: 'wdth' 108;
+    letter-spacing: -0.01em;
+  }
+  .dettagli p {
+    color: var(--grigio-700);
+  }
+  .spunte {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .spunte li {
+    display: flex;
+    gap: 0.6rem;
+    color: var(--grigio-700);
+  }
+  .spunte :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.2rem;
+    color: var(--verde-ok);
+    flex: none;
+  }
+  .modelli {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .modelli li {
+    padding: 0.35rem 0.75rem;
+    border: 1.5px solid var(--grafite);
+    border-radius: var(--raggio);
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 115;
+    font-weight: 700;
+    font-size: var(--t-s);
+  }
+  .griglia-correlati {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+  }
+  @media (min-width: 64rem) {
+    .griglia-correlati {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .barra-acquisto {
+    display: none;
+  }
+  @media (max-width: 63.99rem) {
+    .barra-acquisto {
+      position: fixed;
+      z-index: 45;
+      inset: auto 0 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem var(--margine) max(0.75rem, env(safe-area-inset-bottom));
+      background: rgb(255 255 255 / 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--grigio-200);
+      box-shadow: 0 -8px 24px -16px rgb(28 27 32 / 0.35);
+      transform: translateY(110%);
+      transition: transform 280ms var(--curva);
+    }
+    .barra-acquisto.visibile {
+      transform: none;
+    }
+    .barra-acquisto[hidden] {
+      display: none;
+    }
+  }
+  .barra-acquisto__testo {
+    min-width: 0;
+  }
+  .barra-acquisto__nome {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 108;
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .barra-acquisto__prezzo {
+    font-size: var(--t-xs);
+    color: var(--grigio-700);
+  }
+  .barra-acquisto .btn {
+    flex: none;
+  }
+</style>

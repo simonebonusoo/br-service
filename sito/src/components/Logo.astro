@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import lockupChiaro from '../assets/marchio/lockup-su-chiaro.png';
+import lockupScuro from '../assets/marchio/lockup-su-scuro.png';
+
+interface Props {
+  variante?: 'chiaro' | 'scuro';
+  larghezza?: number;
+  carica?: 'eager' | 'lazy';
+}
+const { variante = 'chiaro', larghezza = 168, carica = 'eager' } = Astro.props;
+const src = variante === 'chiaro' ? lockupChiaro : lockupScuro;
+const altezza = Math.round((larghezza * src.height) / src.width);
+---
+
+<Image
+  src={src}
+  alt="BR Service — Ricambi e Assistenza"
+  width={larghezza}
+  height={altezza}
+  widths={[larghezza, larghezza * 2]}
+  sizes={`${larghezza}px`}
+  loading={carica}
+  decoding="async"
+  class="logo"
+/>

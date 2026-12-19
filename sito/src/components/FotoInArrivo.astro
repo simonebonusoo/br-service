@@ -1,0 +1,71 @@
+---
+/** Segnaposto per gli articoli senza una foto con diritti d’uso certi. */
+import { Image } from 'astro:assets';
+import pitto from '../assets/marchio/pitto-su-chiaro.png';
+import Icona from './Icona.astro';
+
+interface Props {
+  modello: string;
+  grande?: boolean;
+}
+const { modello, grande = false } = Astro.props;
+---
+
+<div class:list={['in-arrivo', { 'in-arrivo--grande': grande }]} role="img" aria-label={`Foto del ${modello} in arrivo`}>
+  <Image src={pitto} alt="" width={96} class="in-arrivo__marchio" loading="lazy" />
+  <span class="in-arrivo__modello" aria-hidden="true">{modello}</span>
+  <span class="in-arrivo__nota" aria-hidden="true"><Icona nome="fotocamera" /> Foto in arrivo</span>
+</div>
+
+<style>
+  .in-arrivo {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: 100%;
+    min-height: 10rem;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgb(243 148 21 / 0.09), transparent 60%),
+      repeating-linear-gradient(135deg, rgb(28 27 32 / 0.025) 0 1px, transparent 1px 11px);
+    color: var(--grigio-500);
+    text-align: center;
+  }
+  .in-arrivo__marchio {
+    width: 2.75rem;
+    height: auto;
+    opacity: 0.55;
+    filter: grayscale(0.3);
+  }
+  .in-arrivo__modello {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 112;
+    font-weight: 760;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--grafite);
+    opacity: 0.85;
+  }
+  .in-arrivo__nota {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--t-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .in-arrivo__nota :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .in-arrivo--grande .in-arrivo__marchio {
+    width: 4rem;
+  }
+  .in-arrivo--grande .in-arrivo__modello {
+    font-size: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+  }
+</style>

@@ -1,0 +1,530 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icona from '../../components/Icona.astro';
+import SchedaProdotto from '../../components/SchedaProdotto.astro';
+import { LINEE, PRODOTTI_PUBBLICATI, STATI, type Linea } from '../../data/prodotti';
+import { datiBriciole, datiNegozio } from '../../lib/seo';
+
+const linee = Object.keys(LINEE) as Linea[];
+const conteggio = (l: Linea) => PRODOTTI_PUBBLICATI.filter((p) => p.linea === l).length;
+
+const elencoLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Catalogo BR Service',
+  itemListElement: PRODOTTI_PUBBLICATI.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: `https://www.brservicenardo.it/catalogo/${p.slug}/`,
+    name: p.nome,
+  })),
+};
+---
+
+<Base
+  titolo="Catalogo Folletto e Bimby, nuovi e rigenerati"
+  descrizione="Folletto nuovi e rigenerati dalla serie 120 alla VK220S, Bimby TM5, TM6 e TM7 rigenerati, ricambi su richiesta. Cerca per modello o codice e chiedi il preventivo."
+  percorso="/catalogo/"
+  sezioneAttiva="catalogo"
+  datiStrutturati={[datiNegozio(), elencoLd, datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Catalogo', url: '/catalogo/' }])]}
+>
+  <section class="testata-pagina contenitore" aria-labelledby="catalogo-titolo">
+    <div>
+      <p class="etichetta" data-entra>Catalogo</p>
+      <h1 id="catalogo-titolo" data-entra style="--ritardo:1">Folletto e Bimby, <span class="accento">nuovi e rigenerati.</span></h1>
+    </div>
+    <p class="introduzione" data-entra style="--ritardo:2">
+      Scegli i modelli che ti interessano e aggiungili al preventivo: il negozio ti conferma prezzo, condizioni e disponibilità. Ricambi e accessori li cerchiamo per te.
+    </p>
+  </section>
+
+  <section class="contenitore catalogo" aria-label="Articoli">
+    <form class="filtri" action="/catalogo/" method="get" role="search" aria-label="Filtra il catalogo" data-filtri>
+      <div class="barra">
+        <div class="barra__cerca">
+          <label for="cerca" class="visualmente-nascosto">Cerca per nome, modello o codice</label>
+          <Icona nome="cerca" class="icona barra__lente" />
+          <input
+            id="cerca"
+            name="q"
+            type="search"
+            placeholder="Modello o codice, es. VK150"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            data-cerca
+          />
+          <button type="button" class="barra__pulisci" data-pulisci hidden aria-label="Cancella la ricerca"><Icona nome="chiudi" /></button>
+          <kbd class="barra__tasto" aria-hidden="true" title="Premi / per cercare">/</kbd>
+        </div>
+        <fieldset class="segmentato">
+          <legend class="visualmente-nascosto">Stato</legend>
+          <span class="segmentato__cursore" aria-hidden="true"></span>
+          <label><input type="radio" name="stato" value="" checked data-filtro-stato /><span>Tutti</span></label>
+          {
+            (Object.keys(STATI) as Array<keyof typeof STATI>).map((s) => (
+              <label>
+                <input type="radio" name="stato" value={s} data-filtro-stato />
+                <span>{STATI[s]}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <div class="barra__campo">
+          <label for="linea" class="barra__etichetta">Linea</label>
+          <select id="linea" name="linea" data-filtro-linea data-tendina>
+            <option value="">Tutte</option>
+            {
+              linee.map((l) => (
+                <option value={l} data-nota={conteggio(l) ? String(conteggio(l)) : 'su richiesta'}>
+                  {LINEE[l].nome}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+        <div class="barra__campo barra__campo--destra">
+          <label for="ordina" class="barra__etichetta">Ordina</label>
+          <select id="ordina" name="ordina" data-ordina data-tendina>
+            <option value="">Consigliati</option>
+            <option value="nome">Nome A–Z</option>
+            <option value="nome-desc">Nome Z–A</option>
+            <option value="modello">Modello</option>
+            <option value="prezzo">Prezzo crescente</option>
+            <option value="prezzo-desc">Prezzo decrescente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filtri__stato">
+        <p aria-live="polite" aria-atomic="true" class="filtri__conteggio" data-conteggio>
+          {PRODOTTI_PUBBLICATI.length} articoli
+        </p>
+        <button type="reset" class="azzera" data-azzera hidden>Azzera filtri</button>
+      </div>
+    </form>
+
+    <ul role="list" class="griglia" data-griglia>
+      {PRODOTTI_PUBBLICATI.map((p, i) => <SchedaProdotto prodotto={p} ordine={i} carica={i < 4 ? 'eager' : 'lazy'} intestazione="h2" />)}
+      <li class="richiesta" data-richiesta>
+        <div class="richiesta__corpo">
+          <h2 class="richiesta__titolo">Non trovi il pezzo?</h2>
+          <p>Ricambi, accessori e altri modelli li cerchiamo noi. Indica modello, codice o mandaci una foto.</p>
+          <a class="btn btn--primario btn--piccolo" href="/preventivo/?percorso=acquisto&tipo=ricambio">Chiedi un ricambio <Icona nome="freccia" class="icona freccia" /></a>
+        </div>
+      </li>
+    </ul>
+
+    <div class="vuoto" data-vuoto hidden>
+      <Icona nome="cerca" class="icona vuoto__icona" />
+      <h2 class="vuoto__titolo" data-vuoto-titolo>Nessun articolo trovato</h2>
+      <p data-vuoto-testo>Prova con un altro modello o azzera i filtri. Se il pezzo non è a catalogo, chiedilo al negozio.</p>
+      <div class="vuoto__azioni">
+        <button type="button" class="btn btn--contorno" data-azzera-vuoto>Azzera filtri</button>
+        <a class="btn btn--primario" href="/preventivo/?percorso=acquisto&tipo=ricambio" data-vuoto-link>Chiedilo al negozio <Icona nome="freccia" class="icona freccia" /></a>
+      </div>
+    </div>
+
+    <p class="piccolo nota">
+      La presenza a catalogo non indica disponibilità immediata. Le foto dei modelli provengono dal video del negozio; i colori possono variare tra un pezzo e l’altro.
+    </p>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/catalogo';
+</script>
+
+<style>
+  .catalogo {
+    padding-bottom: var(--sezione);
+  }
+
+  :global(html:not(.js)) .filtri {
+    display: none;
+  }
+  .filtri {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+    display: grid;
+    gap: var(--s-2);
+    padding: 0.5rem 0 0.6rem;
+    margin-bottom: var(--s-5);
+    background: var(--bianco-caldo);
+  }
+  @media (max-width: 47.99rem) {
+    .filtri {
+      position: static;
+    }
+  }
+
+  /* Barra compatta: ricerca, stato, linea, ordinamento */
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .barra__cerca {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 18rem;
+  }
+  @media (max-width: 47.99rem) {
+    .barra > .barra__cerca,
+    .barra > .segmentato {
+      flex: 1 1 100%;
+    }
+    .barra > .barra__campo {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .barra__campo {
+      padding-left: 0.7rem;
+    }
+    .barra > .barra__campo--destra {
+      flex-grow: 1.3;
+    }
+    .barra__etichetta,
+    .barra__campo :global(.tendina__pulsante) {
+      font-size: 0.875rem;
+    }
+    .barra__campo :global(.tendina__pulsante) {
+      padding: 0 0.55rem 0 0.3rem;
+      gap: 0.25rem;
+    }
+  }
+  .barra__cerca :global(.barra__lente) {
+    position: absolute;
+    left: 0.9rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--grigio-700);
+    pointer-events: none;
+  }
+  .barra__cerca input {
+    width: 100%;
+    height: 2.875rem;
+    padding: 0 2.75rem 0 2.6rem;
+    border: 1px solid var(--grigio-200);
+    border-radius: 0.625rem;
+    background: var(--bianco);
+    font: inherit;
+    font-size: 1rem;
+    color: var(--grafite);
+    outline: none;
+    transition:
+      border-color var(--durata-breve) ease,
+      box-shadow var(--durata-breve) ease;
+  }
+  .barra__cerca input:hover {
+    border-color: var(--grigio-300);
+  }
+  .barra__cerca input:focus-visible {
+    border-color: var(--grafite);
+    box-shadow: 0 0 0 3px var(--arancio);
+  }
+  .barra__cerca input::placeholder {
+    color: var(--grigio-500);
+  }
+  .barra__cerca input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .barra__pulisci {
+    position: absolute;
+    right: 0.45rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--grigio-700);
+  }
+  .barra__pulisci:hover {
+    background: var(--grigio-100);
+    color: var(--grafite);
+  }
+  .barra__pulisci :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .barra__tasto {
+    position: absolute;
+    right: 0.7rem;
+    display: none;
+    min-width: 1.4rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--grigio-200);
+    border-radius: 0.3rem;
+    font: 600 0.75rem/1.5 var(--font-testo);
+    color: var(--grigio-500);
+    text-align: center;
+    pointer-events: none;
+  }
+  @media (hover: hover) and (min-width: 48rem) {
+    .barra__tasto {
+      display: block;
+    }
+    .barra__cerca:focus-within .barra__tasto,
+    .barra__pulisci:not([hidden]) + .barra__tasto {
+      display: none;
+    }
+  }
+
+  .barra__campo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 2.875rem;
+    padding-left: 0.85rem;
+    border: 1px solid var(--grigio-200);
+    border-radius: 0.625rem;
+    background: var(--bianco);
+    transition:
+      border-color var(--durata-breve) ease,
+      box-shadow var(--durata-breve) ease;
+  }
+  .barra__campo:hover {
+    border-color: var(--grigio-300);
+  }
+  .barra__campo:has(:global(.tendina.aperta)) {
+    border-color: var(--grafite);
+  }
+  .barra__campo:has(:global(.tendina__pulsante:focus-visible)) {
+    border-color: var(--grafite);
+    box-shadow: 0 0 0 3px var(--arancio);
+  }
+  .barra__etichetta {
+    flex: none;
+    font-size: var(--t-s);
+    color: var(--grigio-500);
+    cursor: pointer;
+  }
+  .barra__campo :global(.tendina) {
+    position: static;
+    align-self: stretch;
+    display: flex;
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .barra__campo :global(.tendina__pulsante) {
+    height: auto;
+    align-self: stretch;
+    min-height: 0;
+    padding: 0 0.7rem 0 0.4rem;
+    border: 0;
+    background: transparent;
+    font-size: var(--t-s);
+    font-weight: 600;
+    box-shadow: none;
+    gap: 0.4rem;
+  }
+  .barra__campo :global(.tendina__pulsante:focus-visible) {
+    box-shadow: none;
+  }
+  @media (min-width: 48rem) {
+    .barra__campo :global(.tendina__pulsante) {
+      min-width: 8.5rem;
+    }
+  }
+  .barra__campo :global(.tendina__elenco) {
+    top: calc(100% + 0.5rem);
+    left: -1px;
+  }
+  .barra__campo--destra :global(.tendina__elenco) {
+    left: auto;
+    right: -1px;
+  }
+  .barra__campo select {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--t-s);
+    font-weight: 600;
+    padding: 0 0.7rem 0 0.4rem;
+  }
+
+  .segmentato {
+    position: relative;
+    --pos: 0;
+    display: inline-grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: none;
+    padding: 3px;
+    border: 0;
+    margin: 0;
+    background: var(--grigio-100);
+    border-radius: 0.625rem;
+  }
+  .segmentato label {
+    position: relative;
+    z-index: 1;
+  }
+  .segmentato:has(label:nth-of-type(2) input:checked) {
+    --pos: 1;
+  }
+  .segmentato:has(label:nth-of-type(3) input:checked) {
+    --pos: 2;
+  }
+  /* Il fondo bianco scorre sotto l’opzione scelta */
+  .segmentato__cursore {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    border-radius: 0.45rem;
+    background: var(--bianco);
+    box-shadow: 0 1px 2px rgb(28 27 32 / 0.08), 0 2px 8px -2px rgb(28 27 32 / 0.12);
+    transform: translateX(calc(var(--pos) * 100%));
+    transition: transform 340ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .segmentato label:active span {
+    transform: scale(0.96);
+  }
+  .segmentato input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .segmentato span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 0.45rem;
+    font-size: var(--t-s);
+    font-weight: 600;
+    color: var(--grigio-700);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--durata-breve) ease,
+      transform 160ms var(--curva);
+  }
+  .segmentato label:hover span {
+    color: var(--grafite);
+  }
+  .segmentato input:checked + span {
+    color: var(--grafite);
+  }
+  .segmentato input:focus-visible + span {
+    outline: 3px solid var(--arancio);
+    outline-offset: 1px;
+  }
+  .filtri__stato {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 2rem;
+  }
+  .filtri__conteggio {
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+    font-variant-numeric: tabular-nums;
+  }
+  .azzera {
+    padding: 0.2rem 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--t-s);
+    font-weight: 600;
+    color: var(--grafite);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--arancio);
+  }
+  .azzera:hover {
+    color: var(--arancio-scuro);
+  }
+
+  .griglia {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+  }
+  @media (min-width: 48rem) {
+    .griglia {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 80rem) {
+    .griglia {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .griglia :global(.scheda.appare) {
+    animation: appare var(--durata-ingresso) var(--curva) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+  @keyframes appare {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+  .richiesta {
+    display: flex;
+  }
+  .richiesta__corpo {
+    display: grid;
+    gap: var(--s-3);
+    align-content: end;
+    justify-items: start;
+    width: 100%;
+    padding: clamp(1.25rem, 0.8rem + 1.2vw, 2rem);
+    border-radius: var(--raggio-l);
+    background: var(--grafite);
+    font-size: var(--t-s);
+    color: var(--grigio-300);
+  }
+  .richiesta__titolo {
+    font-size: var(--t-xl);
+    color: var(--bianco-caldo);
+  }
+  @media (max-width: 47.99rem) {
+    .richiesta {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .vuoto {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-4);
+    padding: var(--s-8) var(--s-4);
+    text-align: center;
+    border: 1.5px dashed var(--grigio-300);
+    border-radius: var(--raggio-l);
+    background: var(--bianco);
+  }
+  .vuoto :global(.vuoto__icona) {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--arancio-scuro);
+  }
+  .vuoto__titolo {
+    font-size: var(--t-xl);
+  }
+  .vuoto p {
+    max-width: 32rem;
+    color: var(--grigio-700);
+  }
+  .vuoto__azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    justify-content: center;
+  }
+  .nota {
+    margin-top: var(--s-6);
+  }
+</style>

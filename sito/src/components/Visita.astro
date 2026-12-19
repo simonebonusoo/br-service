@@ -1,0 +1,86 @@
+---
+import Icona from './Icona.astro';
+import Orari from './Orari.astro';
+import { NEGOZIO, LINK_MAPPA, LINK_MAPPA_APPLE } from '../data/negozio';
+---
+
+<section class="visita sezione su-carta" aria-labelledby="visita-titolo">
+  <div class="contenitore visita__griglia">
+    <div class="visita__testo" data-entra>
+      <p class="etichetta">Dove siamo</p>
+      <h2 id="visita-titolo">Passa a trovarci <span class="accento">a Nardò.</span></h2>
+      <address class="visita__indirizzo">
+        <span class="visita__via">{NEGOZIO.indirizzo.via}</span>
+        <span>{NEGOZIO.indirizzo.cap} {NEGOZIO.indirizzo.citta} ({NEGOZIO.indirizzo.provincia})</span>
+      </address>
+      <div class="visita__azioni">
+        <a class="btn btn--primario" href={LINK_MAPPA} target="_blank" rel="noopener">
+          Indicazioni stradali <Icona nome="frecciaSu" />
+        </a>
+        <a class="btn btn--contorno" href={`tel:${NEGOZIO.telefono.valore.e164}`}>
+          <Icona nome="telefono" /> {NEGOZIO.telefono.valore.visualizzato}
+        </a>
+      </div>
+      <p class="visita__nota">
+        Apri il percorso in <a href={LINK_MAPPA} target="_blank" rel="noopener">Google Maps</a> o in
+        {' '}<a href={LINK_MAPPA_APPLE} target="_blank" rel="noopener">Mappe di Apple</a>. Nessuna mappa viene caricata nella pagina.
+      </p>
+    </div>
+    <div class="visita__orari" data-entra style="--ritardo:1">
+      <h3 class="visita__sottotitolo">Orari di apertura</h3>
+      <Orari />
+    </div>
+  </div>
+</section>
+
+<style>
+  .visita__griglia {
+    display: grid;
+    gap: var(--s-7) var(--s-8);
+  }
+  @media (min-width: 64rem) {
+    .visita__griglia {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .visita__testo {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .visita__indirizzo {
+    display: grid;
+    gap: 0.25rem;
+    font-style: normal;
+    font-size: var(--t-l);
+    color: var(--grigio-700);
+  }
+  .visita__via {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 112;
+    font-weight: 700;
+    font-size: var(--t-xl);
+    letter-spacing: -0.02em;
+    color: var(--grafite);
+  }
+  .visita__azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .visita__nota {
+    font-size: var(--t-xs);
+    color: var(--grigio-500);
+  }
+  .visita__orari {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--bianco);
+    border-radius: 0.75rem;
+    border: 1px solid var(--grigio-200);
+  }
+  .visita__sottotitolo {
+    font-size: var(--t-l);
+    margin-bottom: var(--s-2);
+  }
+</style>

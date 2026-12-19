@@ -1,0 +1,282 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import Visita from '../components/Visita.astro';
+import { SERVIZI } from '../data/servizi';
+import { NEGOZIO } from '../data/negozio';
+import { datiBriciole, datiNegozio } from '../lib/seo';
+import verdi from '../assets/foto/folletto-verdi-esposti.jpg';
+import dettaglio from '../assets/foto/folletto-bianchi-dettaglio.jpg';
+import banco from '../assets/foto/negozio-banco.jpg';
+import imballo from '../assets/foto/folletto-bianchi-imballo.jpg';
+
+const foto = {
+  riparazioni: { src: verdi, alt: 'Tre Folletto verdi in fila, visti dal frontale' },
+  manutenzione: { src: dettaglio, alt: 'Dettaglio di Folletto bianchi con impugnatura e corpo motore' },
+  ricambi: { src: banco, alt: 'Pareti attrezzate con confezioni di ricambi e accessori dietro il banco BR Service' },
+  vendita: { src: imballo, alt: 'Folletto bianchi ancora nelle buste di protezione' },
+} as const;
+
+function link(s: (typeof SERVIZI)[number]) {
+  if (s.id === 'vendita') return '/catalogo/';
+  const p = new URLSearchParams({ percorso: s.preventivo.percorso });
+  if (s.preventivo.tipo) p.set('tipo', s.preventivo.tipo);
+  if (s.preventivo.apparecchio) p.set('apparecchio', s.preventivo.apparecchio);
+  return `/preventivo/?${p}`;
+}
+
+const serviziLd = SERVIZI.map((s) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.titolo,
+  description: s.intro,
+  provider: { '@id': `${NEGOZIO.sito}/#negozio` },
+  areaServed: 'Nardò (LE)',
+}));
+---
+
+<Base
+  titolo="Riparazioni, revisione, ricambi e rigenerati"
+  descrizione="Riparazione e revisione di Folletto e Bimby, ricambi originali e compatibili, vendita di rigenerati a Nardò. Cosa portare, quali foto aiutano e come funziona la valutazione."
+  percorso="/servizi/"
+  sezioneAttiva="servizi"
+  datiStrutturati={[datiNegozio(), ...serviziLd, datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Servizi', url: '/servizi/' }])]}
+>
+  <section class="testata-pagina contenitore" aria-labelledby="servizi-titolo">
+    <div>
+      <p class="etichetta" data-entra>Servizi</p>
+      <h1 id="servizi-titolo" data-entra style="--ritardo:1">Quattro modi per <span class="accento">rimetterti in moto.</span></h1>
+    </div>
+    <p class="introduzione" data-entra style="--ritardo:2">Per ogni servizio trovi cosa portare, quali foto ci aiutano e come avviene la valutazione. Ogni pulsante apre il preventivo già impostato.</p>
+  </section>
+
+  {
+    SERVIZI.map((s, i) => (
+      <section id={s.id} class:list={['servizio', 'sezione']} aria-labelledby={`t-${s.id}`}>
+        <div class="contenitore servizio__griglia">
+          <div class="servizio__testa" data-entra>
+            <p class="servizio__num" aria-hidden="true">0{i + 1} / 0{SERVIZI.length}</p>
+            <h2 id={`t-${s.id}`}>{s.titolo}</h2>
+            <p class="introduzione">{s.intro}</p>
+            <a class="btn btn--primario" href={link(s)}>
+              {s.cta} <Icona nome="freccia" class="icona freccia" />
+            </a>
+          </div>
+          <figure class="servizio__foto" data-entra style="--ritardo:1">
+            <div class:list={['cornice', { 'cornice--destra': i % 2 === 1 }]}>
+              <Image src={foto[s.id as keyof typeof foto].src} alt={foto[s.id as keyof typeof foto].alt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} format="webp" />
+            </div>
+          </figure>
+          <div class="servizio__colonne" role="group" tabindex="0" aria-label={`Cosa portare, foto utili e valutazione: ${s.titolo}`}>
+            <div class="colonna" data-entra>
+              <h3>Cosa portare</h3>
+              <ul>{s.cosaPortare.map((x) => <li>{x}</li>)}</ul>
+            </div>
+            <div class="colonna" data-entra style="--ritardo:1">
+              <h3>Foto che aiutano</h3>
+              <ul>{s.fotoUtili.map((x) => <li>{x}</li>)}</ul>
+            </div>
+            <div class="colonna" data-entra style="--ritardo:2">
+              <h3>Come valutiamo</h3>
+              <ol>{s.valutazione.map((x) => <li>{x}</li>)}</ol>
+            </div>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="sezione--stretta contenitore altri" aria-labelledby="altri-titolo">
+    <div class="avviso">
+      <Icona nome="info" />
+      <div>
+        <h2 id="altri-titolo" class="altri__titolo">Altri piccoli elettrodomestici?</h2>
+        <p>
+          Per macchine da caffè, ferri da stiro o forni chiedi prima conferma al negozio: valutiamo caso per caso.{' '}
+          <a href={`tel:${NEGOZIO.telefono.valore.e164}`}>Chiama il {NEGOZIO.telefono.valore.visualizzato}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <Visita />
+</Base>
+
+<style>
+  .servizio {
+    scroll-margin-top: var(--header-h);
+  }
+  .servizio + .servizio .servizio__griglia {
+    padding-top: var(--sezione);
+    border-top: 1px solid var(--grigio-200);
+  }
+  .servizio + .servizio {
+    padding-top: 0;
+  }
+  .testata-pagina + .servizio {
+    padding-top: var(--s-6);
+  }
+  .servizio__griglia > * {
+    min-width: 0;
+  }
+  .servizio__griglia {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 64rem) {
+    .servizio__griglia {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-7) clamp(2rem, 5vw, 6rem);
+      align-items: center;
+    }
+    .servizio:nth-of-type(even) .servizio__foto {
+      order: -1;
+    }
+    .servizio__colonne {
+      grid-column: 1 / -1;
+    }
+  }
+  .servizio__testa {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+  }
+  .servizio__testa h2 {
+    font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem);
+  }
+  .servizio__num {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-weight: 650;
+    font-size: var(--t-xs);
+    letter-spacing: 0.14em;
+    color: var(--arancio-scuro);
+  }
+  .servizio__foto .cornice {
+    aspect-ratio: 5 / 4;
+  }
+  .servizio__colonne {
+    display: grid;
+    gap: var(--s-5);
+  }
+  @media (min-width: 48rem) {
+    .servizio__colonne {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .colonna {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--grafite);
+  }
+  .colonna h3 {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grafite);
+  }
+  .colonna ul,
+  .colonna ol {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--grigio-700);
+    font-size: var(--t-s);
+    counter-reset: voce;
+  }
+  .colonna li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+  .colonna ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 0.6rem;
+    height: 1px;
+    background: var(--arancio-scuro);
+  }
+  .colonna ol li {
+    counter-increment: voce;
+  }
+  .colonna ol li::before {
+    content: counter(voce);
+    position: absolute;
+    left: 0;
+    font-size: var(--t-xs);
+    font-weight: 700;
+    color: var(--arancio-scuro);
+    font-variant-numeric: tabular-nums;
+  }
+  .altri__titolo {
+    font-size: var(--t-l);
+    margin-bottom: 0.25rem;
+  }
+  .altri a {
+    font-weight: 600;
+  }
+  /* Mobile: prima la foto, poi il testo; le tre schede informative si sfogliano di lato */
+  @media (max-width: 63.99rem) {
+    .servizio__griglia {
+      gap: var(--s-5);
+    }
+    .servizio__foto {
+      order: -1;
+    }
+    .servizio__foto .cornice {
+      aspect-ratio: 16 / 10;
+    }
+    .servizio__testa .btn {
+      width: 100%;
+      font-size: 1rem;
+      padding-inline: 1rem;
+    }
+    .servizio {
+      padding-bottom: var(--s-8);
+    }
+    .servizio + .servizio .servizio__griglia {
+      padding-top: var(--s-8);
+    }
+  }
+  .servizio__colonne:focus-visible {
+    outline: 3px solid var(--arancio);
+    outline-offset: 4px;
+  }
+  @media (max-width: 47.99rem) {
+    .servizio__colonne {
+      grid-auto-flow: column;
+      grid-auto-columns: 82%;
+      gap: 0.75rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--margine);
+      margin-inline: calc(-1 * var(--margine));
+      padding: 0 var(--margine) 0.25rem;
+      scrollbar-width: none;
+    }
+    .servizio__colonne::-webkit-scrollbar {
+      display: none;
+    }
+    .colonna {
+      scroll-snap-align: start;
+      padding: 1rem 1.1rem 1.2rem;
+      border: 1px solid var(--grigio-200);
+      border-top: 3px solid var(--grafite);
+      border-radius: 0.5rem;
+      background: var(--bianco);
+    }
+  }
+</style>

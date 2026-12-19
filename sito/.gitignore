@@ -1,0 +1,19 @@
+# Dipendenze e build
+node_modules/
+dist/
+.astro/
+
+# Report dei test
+test-results/
+playwright-report/
+coverage/
+
+# Documentazione interna (note per il titolare, report, screenshot): resta locale.
+# Si pubblica solo la guida di manutenzione.
+docs/*
+!docs/MANUTENZIONE.md
+
+# Credenziali e impostazioni locali
+.env
+.env.*
+.vercel/

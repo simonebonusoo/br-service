@@ -1,0 +1,227 @@
+---
+import { Image } from 'astro:assets';
+import Icona from './Icona.astro';
+import FotoInArrivo from './FotoInArrivo.astro';
+import { IMMAGINI_PRODOTTI } from '../data/immagini';
+import { LINEE, STATI, type Prodotto } from '../data/prodotti';
+import { LISTINO_ARTICOLI } from '../data/listino';
+import { etichettaPrezzoBreve, prezzoEffettivo, prezzoMinimo } from '../lib/prezzi';
+
+interface Props {
+  prodotto: Prodotto;
+  carica?: 'eager' | 'lazy';
+  ordine?: number;
+  intestazione?: 'h2' | 'h3';
+}
+const { prodotto: p, carica = 'lazy', ordine = 0, intestazione = 'h3' } = Astro.props;
+const img = IMMAGINI_PRODOTTI[p.id];
+const voce = prezzoEffettivo(LISTINO_ARTICOLI[p.id]);
+const prezzo = etichettaPrezzoBreve(voce);
+const minimo = prezzoMinimo(voce);
+const Tag = intestazione;
+const testoRicerca = [p.nome, p.modello, p.marca, ...p.codici, ...(p.compatibilita?.modelli ?? []), LINEE[p.linea].nome].join(' ').toLowerCase();
+---
+
+<li
+  class="scheda"
+  data-scheda
+  data-id={p.id}
+  data-linea={p.linea}
+  data-stato={p.stato}
+  data-nome={p.nome}
+  data-modello={p.modello}
+  data-ordine={ordine}
+  data-prezzo={minimo ?? ''}
+  data-cerca={testoRicerca}
+>
+  <a href={`/catalogo/${p.slug}/`} class="scheda__link" data-link-prodotto>
+    <div class:list={['scheda__foto', { 'scheda__foto--ambiente': img && !img.scontornata }]}>
+      {
+        img && (
+          <Image
+            src={img.src}
+            alt={img.alt}
+            widths={[240, 360, 480]}
+            sizes="(min-width: 80rem) 280px, (min-width: 48rem) 30vw, 50vw"
+            loading={carica}
+            decoding="async"
+            format="webp"
+          />
+        )
+      }
+      {!img && <FotoInArrivo modello={p.modello} />}
+    </div>
+    <div class="scheda__corpo">
+      <p class="scheda__linea">
+        <span class="scheda__modello"><span class="scheda__linea-nome">{LINEE[p.linea].nome} · </span>{p.modello}</span>
+        <span class:list={['scheda__stato', `scheda__stato--${p.stato}`]}>{STATI[p.stato]}</span>
+      </p>
+      <Tag class="scheda__nome">{p.nome}</Tag>
+      <p class="scheda__sintesi">{p.sintesi}</p>
+      <p class="scheda__prezzo">
+        <span>{prezzo}</span>
+        <span class="scheda__vai" aria-hidden="true"><Icona nome="freccia" /></span>
+      </p>
+    </div>
+  </a>
+</li>
+
+<style>
+  .scheda {
+    position: relative;
+    display: flex;
+  }
+  .scheda__link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    text-decoration: none;
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: var(--raggio-l);
+    overflow: hidden;
+    transition:
+      border-color var(--durata) ease,
+      box-shadow var(--durata) ease,
+      transform var(--durata) var(--curva);
+  }
+  @media (hover: hover) {
+    .scheda__link:hover {
+      border-color: var(--grigio-300);
+      box-shadow: var(--ombra-2);
+      transform: translateY(-3px);
+    }
+    .scheda__link:hover .scheda__foto img {
+      transform: scale(1.035);
+    }
+    .scheda__link:hover .scheda__vai {
+      background: var(--arancio);
+      transform: translateX(2px);
+    }
+  }
+  /* Al tocco: risposta immediata, senza attese */
+  .scheda__link:active {
+    transform: scale(0.98);
+    transition-duration: 90ms;
+  }
+  .scheda__foto {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--bianco);
+    display: grid;
+    place-items: center;
+    padding: 6% 12% 4%;
+    border-bottom: 1px solid var(--grigio-100);
+  }
+  .scheda__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 420ms var(--curva);
+  }
+  .scheda__foto--ambiente {
+    padding: 0;
+  }
+  .scheda__foto--ambiente img {
+    object-fit: cover;
+  }
+  @media (max-width: 47.99rem) {
+    .scheda__linea-nome {
+      display: none;
+    }
+  }
+  .scheda__modello {
+    white-space: nowrap;
+  }
+  .scheda__stato {
+    font-weight: 650;
+    color: var(--grafite);
+  }
+  .scheda__stato--nuovo {
+    color: var(--verde-ok);
+  }
+  .scheda__corpo {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem 1.1rem;
+    flex: 1;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .scheda__linea {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: var(--t-xs);
+    color: var(--grigio-500);
+    font-weight: 550;
+  }
+  .scheda__nome {
+    font-size: 1.25rem;
+    font-variation-settings: 'wdth' 108;
+    font-weight: 720;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .scheda__sintesi {
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+    line-height: 1.45;
+  }
+  .scheda__prezzo {
+    margin-top: 0.6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--grigio-100);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--t-s);
+    font-weight: 650;
+  }
+  .scheda__vai {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--grigio-100);
+    transition:
+      background-color var(--durata) ease,
+      transform var(--durata) var(--curva);
+  }
+  .scheda__vai :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  /* Mobile: schede essenziali, tutta la scheda si tocca */
+  @media (max-width: 47.99rem) {
+    .scheda__foto {
+      aspect-ratio: 1 / 1;
+      padding: 8% 14% 6%;
+    }
+    .scheda__corpo {
+      gap: 0.25rem;
+      padding: 0.75rem 0.8rem 0.85rem;
+      grid-template-rows: auto 1fr auto;
+    }
+    .scheda__linea {
+      font-size: 0.75rem;
+    }
+    .scheda__nome {
+      font-size: 1.0625rem;
+    }
+    .scheda__sintesi {
+      display: none;
+    }
+    .scheda__prezzo {
+      margin-top: 0.35rem;
+      padding-top: 0.55rem;
+      font-size: 0.8125rem;
+    }
+    .scheda__vai {
+      display: none;
+    }
+    .scheda__prezzo span {
+      white-space: nowrap;
+    }
+  }
+</style>

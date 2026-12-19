@@ -1,0 +1,1270 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import { NEGOZIO, numeroWhatsApp } from '../data/negozio';
+import { INTERVENTI, LISTINO_ARTICOLI } from '../data/listino';
+import { IMMAGINI_PRODOTTI } from '../data/immagini';
+import { LINEE, PRODOTTI_PUBBLICATI, STATI } from '../data/prodotti';
+import { prezzoEffettivo } from '../lib/prezzi';
+
+const articoli = await Promise.all(
+  PRODOTTI_PUBBLICATI.map(async (p) => {
+    const img = IMMAGINI_PRODOTTI[p.id];
+    const mini = img ? await getImage({ src: img.src, width: 120, format: 'webp' }) : null;
+    return {
+      id: p.id,
+      nome: p.nome,
+      modello: p.modello,
+      linea: p.linea,
+      lineaNome: LINEE[p.linea].nome,
+      stato: STATI[p.stato],
+      max: p.quantitaMassima,
+      prezzo: prezzoEffettivo(LISTINO_ARTICOLI[p.id]),
+      img: mini?.src ?? '',
+      url: `/catalogo/${p.slug}/`,
+    };
+  }),
+);
+
+const dati = {
+  articoli,
+  interventi: INTERVENTI.map((i) => ({
+    id: i.id,
+    nome: i.nome,
+    descrizione: i.descrizione,
+    per: i.per,
+    prezzo: prezzoEffettivo(i),
+    approvato: i.verifica === 'approvato',
+    inclusaCon: i.inclusaCon ?? [],
+  })),
+  modelli: {
+    folletto: [...new Set(PRODOTTI_PUBBLICATI.filter((p) => p.linea === 'folletto').map((p) => p.modello))].concat(['VK7']),
+    bimby: ['TM21', 'TM31', 'TM5', 'TM6', 'TM7'],
+  },
+  whatsapp: numeroWhatsApp(),
+  motivoWhatsApp: NEGOZIO.whatsapp.motivoDisattivo,
+  altroAttivo: NEGOZIO.piccoliElettrodomestici.attivo,
+};
+
+const linee = Object.keys(LINEE) as Array<keyof typeof LINEE>;
+---
+
+<Base
+  titolo="Richiedi un preventivo"
+  descrizione="Preventivo per riparazione o acquisto di Folletto e Bimby: stima in tempo reale, foto facoltative e invio del riepilogo al negozio BR Service di Nardò."
+  percorso="/preventivo/"
+  sezioneAttiva="preventivo"
+>
+  <section class="testata contenitore" aria-labelledby="prev-titolo">
+    <p class="etichetta">Preventivo</p>
+    <h1 id="prev-titolo">Dicci cosa serve, <span class="accento">ti rispondiamo noi.</span></h1>
+    <ul role="list" class="rassicura">
+      <li><Icona nome="spunta" /> Stima immediata dove il prezzo è pubblicato</li>
+      <li><Icona nome="spunta" /> Nessun pagamento online, nessun impegno</li>
+      <li><Icona nome="spunta" /> Foto e dati restano sul tuo dispositivo finché non invii</li>
+    </ul>
+  </section>
+
+  <noscript>
+    <div class="contenitore">
+      <div class="avviso" style="margin-bottom:3rem">
+        <p>
+          Il modulo di preventivo richiede JavaScript. Puoi chiamarci al{' '}
+          <a href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a>, scrivere a{' '}
+          <a href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a> o passare in {NEGOZIO.indirizzo.via}.
+        </p>
+      </div>
+    </div>
+  </noscript>
+
+  <div class="contenitore preventivo" data-preventivo hidden>
+    <div class="flusso">
+      <!-- Indicatore dei passaggi -->
+      <nav class="passaggi" aria-label="Passaggi del preventivo" data-passaggi hidden>
+        <ol role="list" data-passaggi-lista></ol>
+      </nav>
+
+      <form class="modulo" novalidate data-modulo autocomplete="off">
+        <!-- 0. Percorso -->
+        <section class="pannello" data-pannello="percorso" aria-labelledby="t-percorso">
+          <h2 id="t-percorso" class="pannello__titolo" tabindex="-1">Di cosa hai bisogno?</h2>
+          <fieldset class="scelte-grandi">
+            <legend class="visualmente-nascosto">Tipo di preventivo</legend>
+            <label class="grande">
+              <input type="radio" name="percorso" value="riparazione" />
+              <span class="grande__icona"><Icona nome="chiave" /></span>
+              <span class="grande__titolo">Riparazione</span>
+              <span class="grande__testo">Folletto o Bimby da riparare o revisionare. Puoi aggiungere foto.</span>
+            </label>
+            <label class="grande">
+              <input type="radio" name="percorso" value="acquisto" />
+              <span class="grande__icona"><Icona nome="borsa" /></span>
+              <span class="grande__titolo">Acquisto</span>
+              <span class="grande__testo">Rigenerati, nuovi, ricambi e accessori, anche fuori catalogo.</span>
+            </label>
+          </fieldset>
+          <p class="errore" id="e-percorso" data-errore="percorso"></p>
+        </section>
+
+        <!-- RIPARAZIONE 1: apparecchio -->
+        <section class="pannello" data-pannello="apparecchio" aria-labelledby="t-apparecchio" hidden>
+          <h2 id="t-apparecchio" class="pannello__titolo" tabindex="-1">Quale apparecchio?</h2>
+          <fieldset class="campo">
+            <legend class="legenda">Tipo di apparecchio</legend>
+            <div class="griglia-scelte griglia-scelte--2" data-tipi>
+              <label class="scelta"><input type="radio" name="apparecchio" value="folletto" aria-describedby="e-apparecchio" /><span class="scelta__testo"><span class="scelta__titolo">Folletto</span><span class="scelta__desc">Scopa elettrica e accessori</span></span></label>
+              <label class="scelta"><input type="radio" name="apparecchio" value="bimby" aria-describedby="e-apparecchio" /><span class="scelta__testo"><span class="scelta__titolo">Bimby</span><span class="scelta__desc">Robot da cucina</span></span></label>
+              {
+                dati.altroAttivo && (
+                  <label class="scelta"><input type="radio" name="apparecchio" value="altro" aria-describedby="e-apparecchio" /><span class="scelta__testo"><span class="scelta__titolo">Altro piccolo elettrodomestico</span><span class="scelta__desc">Macchina da caffè, ferro, forno</span></span></label>
+                )
+              }
+            </div>
+            <p class="errore" id="e-apparecchio" data-errore="apparecchio"></p>
+          </fieldset>
+
+          <div class="campo" data-campo-modello hidden>
+            <label for="modello">Modello</label>
+            <select id="modello" class="select" name="modello" data-tendina aria-describedby="aiuto-modello"></select>
+            <p class="aiuto" id="aiuto-modello">Se non lo conosci scegli “Non lo so”: lo verifichiamo noi, magari da una foto dell’etichetta.</p>
+          </div>
+          <div class="campo" data-campo-modello-libero hidden>
+            <label for="modello-libero">Scrivi il modello</label>
+            <input id="modello-libero" class="input" name="modelloLibero" maxlength="60" placeholder="Es. VK122, TM6, Kobold…" aria-describedby="e-modello" />
+            <p class="errore" id="e-modello" data-errore="modelloLibero"></p>
+          </div>
+          <details class="aiuto-box">
+            <summary><Icona nome="info" /> Dove trovo il modello?</summary>
+            <div>
+              <p><strong>Folletto:</strong> la sigla che inizia con “VK” è sull’etichetta del corpo motore, spesso sul retro o vicino all’attacco del cavo.</p>
+              <p><strong>Bimby:</strong> la sigla “TM” è sull’etichetta sotto la base. Sui modelli recenti compare anche sul display all’accensione.</p>
+              <p>Non la trovi? Fotografa l’etichetta nel passaggio “Foto”.</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- RIPARAZIONE 2: problema -->
+        <section class="pannello" data-pannello="problema" aria-labelledby="t-problema" hidden>
+          <h2 id="t-problema" class="pannello__titolo" tabindex="-1">Cosa succede?</h2>
+          <fieldset class="campo">
+            <legend class="legenda">Sintomi <span class="facoltativo">— scegli quelli che noti</span></legend>
+            <div class="griglia-scelte" data-sintomi></div>
+          </fieldset>
+          <div class="campo">
+            <label for="descrizione">Descrivi il problema <span class="facoltativo">(facoltativo se hai scelto un sintomo)</span></label>
+            <textarea id="descrizione" class="textarea" name="descrizione" maxlength="600" aria-describedby="conta-descrizione e-problema" placeholder="Quando succede, da quanto tempo, cosa hai già provato…"></textarea>
+            <p class="aiuto" id="conta-descrizione" data-conta="descrizione">0 / 600</p>
+            <p class="errore" id="e-problema" data-errore="problema"></p>
+          </div>
+          <fieldset class="campo">
+            <legend class="legenda">Interventi che vorresti <span class="facoltativo">(facoltativo)</span></legend>
+            <p class="aiuto">Se non sai cosa serve, lascia vuoto: lo stabilisce la diagnosi.</p>
+            <div class="griglia-scelte" data-interventi></div>
+          </fieldset>
+        </section>
+
+        <!-- RIPARAZIONE 3: foto -->
+        <section class="pannello" data-pannello="foto" aria-labelledby="t-foto" hidden>
+          <h2 id="t-foto" class="pannello__titolo" tabindex="-1">Foto <span class="facoltativo">(facoltative)</span></h2>
+          <div class="avviso">
+            <Icona nome="info" />
+            <div>
+              <p><strong>Le foto non vengono caricate sul sito.</strong> Restano sul tuo dispositivo e ti servono per ricordare cosa allegare.</p>
+              <p>WhatsApp riceve solo il testo del riepilogo: dopo averlo aperto, allega le foto con la graffetta o il pulsante +.</p>
+            </div>
+          </div>
+          <div class="foto-azioni">
+            <label class="btn btn--contorno foto-btn">
+              <Icona nome="immagine" /> Scegli dalla galleria
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-foto-input class="visualmente-nascosto" aria-describedby="foto-limiti" />
+            </label>
+            <label class="btn btn--contorno foto-btn" data-scatta hidden>
+              <Icona nome="fotocamera" /> Scatta una foto
+              <input type="file" accept="image/*" capture="environment" data-foto-input class="visualmente-nascosto" aria-describedby="foto-limiti" />
+            </label>
+          </div>
+          <p class="aiuto" id="foto-limiti">Fino a 5 foto, massimo 10 MB ciascuna. Formati: JPG, PNG, WebP, HEIC.</p>
+          <ul role="list" class="errori-foto" data-foto-errori aria-live="polite"></ul>
+          <ul role="list" class="anteprime" data-anteprime aria-label="Foto selezionate"></ul>
+          <p class="aiuto" data-foto-stato aria-live="polite">Nessuna foto selezionata. Puoi proseguire anche senza.</p>
+          <div class="suggerimenti">
+            <p class="legenda">Foto utili</p>
+            <ul>
+              <li>L’etichetta con il modello</li>
+              <li>Il punto del guasto: cavo, attacco, guarnizione, display</li>
+              <li>L’apparecchio intero, da una certa distanza</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ACQUISTO: articoli -->
+        <section class="pannello" data-pannello="articoli" aria-labelledby="t-articoli" hidden>
+          <h2 id="t-articoli" class="pannello__titolo" tabindex="-1">Cosa vuoi acquistare?</h2>
+
+          <div class="righe-vuote" data-righe-vuote>
+            <p>Non hai ancora aggiunto articoli. Scegli dal catalogo qui sotto o descrivi quello che cerchi.</p>
+          </div>
+          <ul role="list" class="righe" data-righe aria-label="Articoli nel preventivo"></ul>
+          <p class="errore" id="e-articoli" data-errore="articoli"></p>
+
+          <div class="aggiungi">
+            <h3 class="aggiungi__titolo">Aggiungi dal catalogo</h3>
+            <div class="aggiungi__riga">
+              <div class="campo aggiungi__sel">
+                <label for="nuovo-articolo">Articolo</label>
+                <select id="nuovo-articolo" class="select" data-nuovo-articolo data-tendina>
+                  <option value="">Scegli un articolo…</option>
+                  {
+                    linee
+                      .filter((l) => articoli.some((a) => a.linea === l))
+                      .map((l) => (
+                        <optgroup label={LINEE[l].nome}>
+                          {articoli
+                            .filter((a) => a.linea === l)
+                            .map((a) => (
+                              <option value={a.id}>
+                                {a.nome} — {a.stato.toLowerCase()}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ))
+                  }
+                </select>
+              </div>
+              <button type="button" class="btn btn--contorno" data-aggiungi-articolo><Icona nome="piu" /> Aggiungi</button>
+            </div>
+            <a class="link-freccia" href="/catalogo/">Sfoglia il catalogo con le foto <Icona nome="freccia" /></a>
+          </div>
+
+          <div class="aggiungi" data-fuori-elenco>
+            <h3 class="aggiungi__titolo">Non è in elenco?</h3>
+            <p class="aiuto">Ricambi, accessori, un modello diverso: descrivilo con modello e, se lo hai, il codice del pezzo.</p>
+            <div class="fuori-griglia">
+              <div class="campo">
+                <label for="fuori-tipo">Tipo</label>
+                <select id="fuori-tipo" class="select" data-fuori-tipo data-tendina>
+                  <option value="ricambio">Ricambio</option>
+                  <option value="accessorio">Accessorio</option>
+                  <option value="rigenerato">Apparecchio rigenerato</option>
+                  <option value="nuovo">Apparecchio nuovo</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="fuori-desc">Descrizione</label>
+                <input id="fuori-desc" class="input" maxlength="120" placeholder="Es. spazzola per VK150, lame per TM5" data-fuori-desc aria-describedby="e-fuori" />
+              </div>
+              <button type="button" class="btn btn--contorno" data-aggiungi-fuori><Icona nome="piu" /> Aggiungi</button>
+            </div>
+            <p class="errore" id="e-fuori" data-errore="fuori"></p>
+          </div>
+
+          <div class="campo">
+            <label for="note">Note <span class="facoltativo">(facoltativo)</span></label>
+            <textarea id="note" class="textarea" name="note" maxlength="600" rows="3" placeholder="Preferenze, quantità maggiori, domande sul ritiro…" aria-describedby="conta-note"></textarea>
+            <p class="aiuto" id="conta-note" data-conta="note">0 / 600</p>
+          </div>
+        </section>
+
+        <!-- INVIO -->
+        <section class="pannello" data-pannello="invio" aria-labelledby="t-invio" hidden>
+          <h2 id="t-invio" class="pannello__titolo" tabindex="-1">Controlla e invia</h2>
+          <div class="riepilogo-finale" data-riepilogo-finale></div>
+          <div class="campo">
+            <label for="nome">Il tuo nome <span class="facoltativo">(facoltativo)</span></label>
+            <input id="nome" class="input" name="nome" maxlength="60" autocomplete="given-name" aria-describedby="aiuto-nome" />
+            <p class="aiuto" id="aiuto-nome">Compare in fondo al messaggio. Il numero non serve: il negozio ti risponde nella stessa chat.</p>
+          </div>
+          <div class="avviso" data-avviso-foto hidden>
+            <Icona nome="fotocamera" />
+            <p>Dopo aver aperto WhatsApp, allega <strong data-numero-foto></strong> con la graffetta o il pulsante +.</p>
+          </div>
+          <p class="errore" data-errore="invio" id="e-invio"></p>
+
+          <div class="invio-azioni">
+            <button type="button" class="btn btn--whatsapp btn--largo" data-whatsapp aria-describedby="wa-motivo e-invio">
+              <Icona nome="whatsapp" /> Continua su WhatsApp
+            </button>
+            <p class="aiuto wa-motivo" id="wa-motivo" data-wa-motivo hidden></p>
+            <button type="button" class="btn btn--chiaro btn--largo" data-copia><Icona nome="copia" /> Copia riepilogo</button>
+            <button type="button" class="btn btn--chiaro btn--largo" data-condividi hidden><Icona nome="condividi" /> Condividi le foto…</button>
+            <p class="aiuto" data-condividi-nota hidden>Si apre il menu di condivisione del dispositivo: scegli tu l’app e il destinatario, per esempio la chat con BR Service.</p>
+          </div>
+          <div class="alternative">
+            <p class="legenda">WhatsApp non si apre?</p>
+            <p class="aiuto">
+              Copia il riepilogo e invialo come preferisci, oppure chiamaci al{' '}
+              <a href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a> o scrivi a{' '}
+              <a href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a>.
+            </p>
+          </div>
+        </section>
+
+        <div class="navigazione" data-navigazione hidden>
+          <button type="button" class="btn btn--contorno" data-indietro><Icona nome="frecciaSx" /> Indietro</button>
+          <button type="button" class="btn btn--primario" data-avanti>Continua <Icona nome="freccia" class="icona freccia" /></button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Riepilogo laterale (desktop) / espandibile (mobile) -->
+    <div class="sommario-velo" data-sommario-velo aria-hidden="true"></div>
+    <aside class="sommario senza-percorso" aria-labelledby="sommario-titolo" data-sommario>
+      <div class="sommario__barra">
+        <button type="button" class="sommario__apri" aria-expanded="false" aria-controls="sommario-corpo" data-sommario-apri>
+          <span class="sommario__barra-testo">
+            <span class="sommario__barra-etichetta" data-totale-etichetta-mobile>Stima</span>
+            <span class="sommario__barra-valore" data-totale-valore-mobile>—</span>
+          </span>
+          <span class="sommario__barra-azione"><span data-sommario-apri-testo>Dettagli</span> <Icona nome="freccia" /></span>
+        </button>
+      </div>
+      <div class="sommario__corpo" id="sommario-corpo" data-sommario-corpo>
+        <h2 id="sommario-titolo" class="sommario__titolo">Il tuo preventivo</h2>
+        <p class="sommario__percorso" data-sommario-percorso>Scegli riparazione o acquisto per iniziare.</p>
+        <ul role="list" class="sommario__righe" data-sommario-righe></ul>
+        <div class="totale" data-totale>
+          <p class="totale__etichetta" data-totale-etichetta>Stima</p>
+          <p class="totale__valore" data-totale-valore>—</p>
+          <p class="totale__nota" data-totale-nota></p>
+          <div class="totale__valutare" data-totale-valutare hidden>
+            <p class="legenda">Da valutare</p>
+            <ul data-totale-valutare-lista></ul>
+          </div>
+        </div>
+        <p class="visualmente-nascosto" aria-live="polite" aria-atomic="true" data-annuncio></p>
+        <button type="button" class="btn btn--pericolo btn--largo elimina" data-ricomincia hidden><Icona nome="cestino" /> Elimina preventivo</button>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="conferma" data-conferma aria-labelledby="conferma-titolo">
+    <form method="dialog" class="conferma__corpo">
+      <h2 id="conferma-titolo" class="conferma__titolo">Apri WhatsApp con questo messaggio</h2>
+      <p class="aiuto">Il messaggio non parte da solo: lo invii tu dentro WhatsApp, dopo averlo controllato.</p>
+      <pre class="conferma__testo" data-conferma-testo></pre>
+      <p class="avviso" data-conferma-foto hidden><Icona nome="fotocamera" /> <span></span></p>
+      <div class="conferma__azioni">
+        <button class="btn btn--contorno" value="annulla">Torna a modificare</button>
+        <a class="btn btn--whatsapp" href="#" target="_blank" rel="noopener" data-conferma-apri><Icona nome="whatsapp" /> Apri WhatsApp</a>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="conferma conferma--breve" data-elimina aria-labelledby="elimina-titolo" aria-describedby="elimina-testo">
+    <form method="dialog" class="conferma__corpo">
+      <h2 id="elimina-titolo" class="conferma__titolo">Eliminare il preventivo?</h2>
+      <p class="aiuto" id="elimina-testo">Articoli, descrizione e foto selezionate vengono rimossi da questo dispositivo e ricominci da capo. Non si può annullare.</p>
+      <div class="conferma__azioni">
+        <button class="btn btn--contorno" value="annulla" autofocus>Annulla</button>
+        <button class="btn btn--pericolo" value="elimina"><Icona nome="cestino" /> Elimina</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="dati-preventivo" set:html={JSON.stringify(dati)} />
+</Base>
+
+<script>
+  import '../scripts/preventivo';
+</script>
+
+<style>
+  .testata {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: clamp(1.75rem, 1rem + 3vw, 4rem) var(--s-6);
+  }
+  .testata h1 {
+    font-size: var(--t-2xl);
+  }
+  .rassicura {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+  .rassicura li {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .rassicura :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--verde-ok);
+  }
+
+  .preventivo {
+    display: grid;
+    gap: var(--s-6);
+    padding-bottom: calc(var(--sezione) + 5rem);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .preventivo {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      gap: clamp(2rem, 4vw, 4.5rem);
+      padding-bottom: var(--sezione);
+    }
+  }
+
+  .flusso,
+  .modulo,
+  .pannello,
+  .campo,
+  .navigazione {
+    min-width: 0;
+  }
+  .passaggi ol {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: var(--s-5);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .passaggi :global(li) {
+    flex: 1 1 0;
+    min-width: max-content;
+  }
+  .passaggi :global(button) {
+    display: grid;
+    gap: 0.4rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.25rem 0.5rem 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--grigio-500);
+  }
+  .passaggi :global(button::before) {
+    content: '';
+    height: 4px;
+    border-radius: 2px;
+    background: var(--grigio-200);
+    transition: background-color var(--durata) ease;
+  }
+  .passaggi :global(button[aria-current='step']) {
+    color: var(--grafite);
+  }
+  .passaggi :global(button[aria-current='step']::before),
+  .passaggi :global(button.fatto::before) {
+    background: var(--arancio);
+  }
+  .passaggi :global(button.fatto) {
+    color: var(--grigio-700);
+  }
+  .passaggi :global(button:disabled) {
+    cursor: default;
+  }
+
+  .modulo {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .pannello {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .pannello.anima {
+    animation: entra-pannello 420ms var(--curva) both;
+  }
+  /* All’apertura della pagina il modulo entra una volta sola, intero */
+  .preventivo:not([hidden]) .flusso {
+    animation: entra-flusso 520ms var(--curva) both;
+  }
+  @keyframes entra-flusso {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes entra-pannello {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  .pannello.anima.indietro {
+    animation-name: entra-pannello-indietro;
+  }
+  @keyframes entra-pannello-indietro {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  .pannello__titolo {
+    font-size: var(--t-xl);
+    outline: none;
+  }
+  .scelte-grandi {
+    display: grid;
+    gap: var(--s-3);
+  }
+  @media (min-width: 40rem) {
+    .scelte-grandi {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .grande {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    background: var(--bianco);
+    border: 1.5px solid var(--grigio-200);
+    border-radius: var(--raggio-l);
+    cursor: pointer;
+    transition:
+      border-color var(--durata-breve) ease,
+      box-shadow var(--durata-breve) ease,
+      transform var(--durata-breve) var(--curva);
+  }
+  .grande:hover {
+    border-color: var(--grafite);
+    transform: translateY(-2px);
+  }
+  .grande input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .grande:has(input:focus-visible) {
+    outline: 3px solid var(--arancio);
+    outline-offset: 3px;
+  }
+  .grande:has(input:checked) {
+    border-color: var(--grafite);
+    box-shadow: inset 0 0 0 1px var(--grafite);
+  }
+  .grande__icona {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    border-radius: var(--raggio);
+    background: var(--grigio-100);
+    transition: background-color var(--durata) ease;
+  }
+  .grande:has(input:checked) .grande__icona {
+    background: var(--arancio);
+  }
+  .grande__titolo {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 110;
+    font-weight: 740;
+    font-size: var(--t-l);
+  }
+  .grande__testo {
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+  .griglia-scelte {
+    display: grid;
+    gap: 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .griglia-scelte {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .aiuto-box {
+    border: 1px solid var(--grigio-200);
+    border-radius: var(--raggio);
+    background: var(--bianco);
+  }
+  .aiuto-box summary {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--t-s);
+  }
+  .aiuto-box summary :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    color: var(--arancio-scuro);
+  }
+  .aiuto-box > div {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0 1rem 1rem;
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+
+  .foto-azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .foto-btn {
+    position: relative;
+    cursor: pointer;
+  }
+  .foto-btn:has(input:focus-visible) {
+    outline: 3px solid var(--arancio);
+    outline-offset: 3px;
+  }
+  .anteprime {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: var(--s-3);
+  }
+  .anteprime :global(li) {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: var(--raggio);
+    overflow: hidden;
+    background: var(--grigio-100);
+    animation: appare-foto var(--durata) var(--curva);
+  }
+  @keyframes appare-foto {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  .anteprime :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .anteprime :global(.segnaposto) {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 0.5rem;
+    text-align: center;
+    font-size: var(--t-xs);
+    color: var(--grigio-700);
+  }
+  .anteprime :global(.rimuovi) {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(28 27 32 / 0.86);
+    color: #fff;
+  }
+  .anteprime :global(.rimuovi svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .anteprime :global(.peso) {
+    position: absolute;
+    left: 0.35rem;
+    bottom: 0.35rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: rgb(28 27 32 / 0.86);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .errori-foto {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .errori-foto :global(li) {
+    color: var(--rosso-err);
+    font-size: var(--t-s);
+    font-weight: 550;
+  }
+  .suggerimenti ul {
+    margin-top: 0.35rem;
+    padding-left: 1.2rem;
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+
+  .righe-vuote {
+    padding: var(--s-5);
+    border: 1.5px dashed var(--grigio-300);
+    border-radius: var(--raggio-l);
+    color: var(--grigio-700);
+    font-size: var(--t-s);
+  }
+  .righe {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .righe :global(.riga) {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(min-content, 1fr) auto;
+    grid-template-areas:
+      'img info rimuovi'
+      'img qta subtotale';
+    gap: 0.5rem 1rem;
+    align-items: center;
+    padding: 0.9rem;
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: var(--raggio-l);
+    animation: appare-riga var(--durata) var(--curva);
+  }
+  @keyframes appare-riga {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .righe :global(.riga.esce) {
+    opacity: 0;
+    transform: translateX(16px);
+    transition:
+      opacity var(--durata) ease,
+      transform var(--durata) var(--curva);
+  }
+  .righe :global(.riga__img) {
+    grid-area: img;
+    width: 3.5rem;
+    height: 4.375rem;
+    align-self: start;
+    object-fit: contain;
+    background: var(--bianco);
+    border-radius: 4px;
+  }
+  .righe :global(.riga__img--icona) {
+    display: grid;
+    place-items: center;
+    background: var(--carta);
+    color: var(--arancio-scuro);
+  }
+  .righe :global(.riga__info) {
+    grid-area: info;
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .righe :global(.riga__nome) {
+    font-weight: 650;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .righe :global(.riga__meta) {
+    font-size: var(--t-xs);
+    color: var(--grigio-500);
+  }
+  .righe :global(.riga__qta) {
+    grid-area: qta;
+  }
+  .righe :global(.riga__sub) {
+    grid-area: subtotale;
+    min-width: 0;
+    text-align: right;
+    text-wrap: balance;
+    font-weight: 650;
+    font-size: var(--t-s);
+    font-variant-numeric: tabular-nums;
+  }
+  .righe :global(.riga__rimuovi) {
+    grid-area: rimuovi;
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--raggio);
+    background: transparent;
+    color: var(--grigio-700);
+  }
+  .righe :global(.riga__rimuovi:hover) {
+    background: var(--rosso-tenue);
+    color: var(--rosso-err);
+  }
+  .righe :global(.riga__rimuovi svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .righe :global(.riga__desc) {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    font-size: var(--t-s);
+  }
+  .righe :global(.riga .errore) {
+    grid-column: 2 / -1;
+  }
+  .aggiungi {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5);
+    background: var(--carta);
+    border-radius: var(--raggio-l);
+  }
+  .aggiungi__titolo {
+    font-size: var(--t-l);
+  }
+  .aggiungi__riga,
+  .fuori-griglia {
+    display: grid;
+    gap: var(--s-3);
+    align-items: end;
+  }
+  @media (min-width: 40rem) {
+    .aggiungi__riga {
+      grid-template-columns: 1fr auto;
+    }
+    .fuori-griglia {
+      grid-template-columns: 11rem 1fr auto;
+    }
+  }
+
+  .riepilogo-finale {
+    display: grid;
+    gap: 0;
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: var(--raggio-l);
+    overflow: hidden;
+  }
+  .riepilogo-finale :global(.voce) {
+    display: grid;
+    gap: 0.2rem 1rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--grigio-100);
+  }
+  .riepilogo-finale :global(.voce:last-child) {
+    border-bottom: 0;
+  }
+  .riepilogo-finale :global(.voce dt) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: var(--t-xs);
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--grigio-500);
+  }
+  .riepilogo-finale :global(.voce dd) {
+    grid-column: 1 / -1;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .riepilogo-finale :global(.voce__elenco) {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .riepilogo-finale :global(.voce__elenco li) {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .riepilogo-finale :global(.voce__elenco li + li) {
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--grigio-200);
+  }
+  .riepilogo-finale :global(.voce__nome) {
+    font-weight: 600;
+  }
+  .riepilogo-finale :global(.voce__det) {
+    font-size: var(--t-s);
+    color: var(--grigio-500);
+  }
+  .riepilogo-finale :global(.voce .modifica) {
+    margin: -0.6rem 0;
+    text-transform: none;
+    letter-spacing: 0;
+    border: 0;
+    background: none;
+    min-height: 2.5rem;
+    padding: 0 0.25rem;
+    font-weight: 600;
+    font-size: var(--t-s);
+    color: var(--arancio-scuro);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .invio-azioni {
+    display: grid;
+    gap: var(--s-3);
+  }
+  @media (min-width: 40rem) {
+    .invio-azioni {
+      grid-template-columns: 1fr 1fr;
+    }
+    .invio-azioni > :first-child,
+    .invio-azioni .wa-motivo,
+    .invio-azioni [data-condividi-nota] {
+      grid-column: 1 / -1;
+    }
+  }
+  .wa-motivo {
+    display: flex;
+    gap: 0.4rem;
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+  }
+  .alternative {
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--grigio-200);
+    display: grid;
+    gap: 0.25rem;
+  }
+  .alternative a {
+    font-weight: 600;
+  }
+
+  .navigazione {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--grigio-200);
+  }
+  .navigazione [data-avanti] {
+    margin-left: auto;
+  }
+  .elimina {
+    margin-top: var(--s-1);
+  }
+  .conferma--breve {
+    width: min(28rem, calc(100% - 2rem));
+  }
+
+  /* Sommario */
+  .sommario__corpo {
+    display: grid;
+    gap: var(--s-4);
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: var(--raggio-l);
+  }
+  @media (min-width: 64rem) {
+    .sommario {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+    .sommario__barra {
+      display: none;
+    }
+  }
+  .sommario__titolo {
+    font-size: var(--t-l);
+  }
+  .sommario__percorso {
+    font-size: var(--t-s);
+    color: var(--grigio-500);
+  }
+  .sommario__righe {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .sommario__righe :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 0.75rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--grigio-100);
+    font-size: var(--t-s);
+  }
+  .sommario__righe :global(.r-nome) {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sommario__righe :global(.r-det) {
+    grid-column: 1;
+    font-size: var(--t-xs);
+    color: var(--grigio-500);
+  }
+  .sommario__righe :global(.r-sub) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .totale {
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--s-4);
+    background: var(--grafite);
+    color: var(--bianco-caldo);
+    border-radius: var(--raggio);
+    clip-path: polygon(1rem 0, 100% 0, 100% 100%, 0 100%, 0 1.4rem);
+  }
+  .totale__etichetta {
+    font-size: var(--t-xs);
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--grigio-300);
+  }
+  .totale__valore {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 110;
+    font-weight: 760;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .totale__valore.cambia {
+    animation: cambia 360ms var(--curva);
+  }
+  @keyframes cambia {
+    0% {
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+  }
+  .totale__nota {
+    font-size: var(--t-xs);
+    color: var(--grigio-300);
+    line-height: 1.45;
+  }
+  .totale__valutare {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--grafite-3);
+    font-size: var(--t-xs);
+    color: var(--grigio-300);
+  }
+  .totale__valutare ul {
+    padding-left: 1rem;
+  }
+
+  @media (max-width: 63.99rem) {
+    .sommario {
+      position: fixed;
+      z-index: 40;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bianco);
+      border-top: 1px solid var(--grigio-200);
+      box-shadow: 0 -12px 30px -18px rgb(28 27 32 / 0.35);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .sommario__apri {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      min-height: 4.25rem;
+      padding: 1rem var(--margine) 0.65rem;
+      border: 0;
+      background: none;
+      text-align: left;
+      cursor: grab;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sommario__barra-testo {
+      display: grid;
+      min-width: 0;
+    }
+    .sommario__barra-etichetta {
+      font-size: var(--t-xs);
+      font-weight: 650;
+      color: var(--grigio-500);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .sommario__barra-valore {
+      font-family: var(--font-display);
+      font-variation-settings: 'wdth' 110;
+      font-weight: 740;
+      font-size: 1.15rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sommario__barra-azione {
+      display: inline-flex;
+      gap: 0.35rem;
+      align-items: center;
+      flex: none;
+      font-weight: 650;
+      font-size: var(--t-s);
+    }
+    .sommario__barra-azione :global(svg) {
+      width: 1rem;
+      height: 1rem;
+      transition: transform var(--durata) var(--curva);
+    }
+    .sommario__barra-azione :global(svg) {
+      transform: rotate(-90deg);
+    }
+    [aria-expanded='true'] .sommario__barra-azione :global(svg) {
+      transform: rotate(90deg);
+    }
+    /* Foglio dal basso: si muove solo con transform (fluido anche su telefoni modesti) */
+    .sommario {
+      display: flex;
+      flex-direction: column;
+      max-height: min(80dvh, 40rem);
+      border-radius: 1.125rem 1.125rem 0 0;
+      transform: translate3d(0, calc(100% - var(--barra-h, 4.5rem)), 0);
+      transition:
+        transform 440ms cubic-bezier(0.32, 0.72, 0, 1),
+        visibility 0s;
+      will-change: transform;
+    }
+    .sommario.aperto,
+    .sommario.trascina {
+      z-index: 56;
+    }
+    .sommario.aperto {
+      transform: translate3d(0, 0, 0);
+    }
+    .sommario.trascina {
+      transition: none;
+    }
+    .sommario.senza-percorso {
+      transform: translate3d(0, 105%, 0);
+      visibility: hidden;
+      transition:
+        transform 440ms cubic-bezier(0.32, 0.72, 0, 1),
+        visibility 0s 440ms;
+    }
+    .sommario__barra {
+      position: relative;
+      flex: none;
+    }
+    .sommario__barra::before {
+      content: '';
+      position: absolute;
+      top: 0.4rem;
+      left: 50%;
+      width: 2.25rem;
+      height: 4px;
+      margin-left: -1.125rem;
+      border-radius: 2px;
+      background: var(--grigio-200);
+    }
+    .sommario__titolo {
+      display: none;
+    }
+    .rassicura {
+      gap: 0.35rem;
+      font-size: var(--t-xs);
+    }
+    .navigazione [data-avanti] {
+      flex: 1;
+      min-width: 0;
+    }
+    .navigazione :global(.avanti__dove) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .navigazione :global(.avanti__testo) {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .sommario__corpo {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding-block: 0 1.25rem;
+      border: 0;
+      border-radius: 0;
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+    .sommario.aperto .sommario__corpo {
+      opacity: 1;
+    }
+  }
+  .sommario-velo {
+    display: none;
+  }
+  @media (max-width: 63.99rem) {
+    .sommario-velo {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgb(28 27 32 / 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 360ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sommario-velo.visibile {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .conferma {
+    width: min(36rem, 94vw);
+    max-height: 90dvh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raggio-l);
+    background: var(--bianco-caldo);
+    box-shadow: var(--ombra-2);
+  }
+  .conferma::backdrop {
+    background: rgb(28 27 32 / 0.7);
+  }
+  .conferma[open] {
+    animation: zoom-apri var(--durata) var(--curva);
+  }
+  @keyframes zoom-apri {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  .conferma__corpo {
+    display: grid;
+    gap: var(--s-4);
+    padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  }
+  .conferma__titolo {
+    font-size: var(--t-l);
+  }
+  .conferma__testo {
+    margin: 0;
+    max-height: 40dvh;
+    overflow: auto;
+    padding: 1rem;
+    background: #e7f3ec;
+    border-radius: var(--raggio);
+    font-family: var(--font-testo);
+    font-size: var(--t-s);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .conferma__azioni {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--s-3);
+  }
+</style>
