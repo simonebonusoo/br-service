@@ -19,7 +19,7 @@ npm run preview    # serve dist/ → http://127.0.0.1:4322/
 | `/servizi/` | Riparazioni, revisione, ricambi, vendita rigenerati: cosa portare, foto utili, come si valuta |
 | `/catalogo/` | Catalogo con ricerca, filtro per linea e stato, ordinamento e URL condivisibile |
 | `/catalogo/<modello>/` | Scheda prodotto: quantità, aggiunta al preventivo, compatibilità con fonte |
-| `/preventivo/` | Preventivo in due percorsi (riparazione/acquisto), stima in tempo reale, foto locali, riepilogo copiabile e WhatsApp |
+| `/preventivo/` | Preventivo in due percorsi (riparazione/acquisto), stima in tempo reale, foto locali, riepilogo copiabile (invio WhatsApp quando attivato) |
 | `/contatti/` | Indirizzo, link a Google Maps e Apple Mappe, orari con stato “aperto ora”, recapiti |
 | `/privacy/` | Informativa |
 | `404` | Pagina mancante con ricerca |
@@ -57,3 +57,7 @@ docs/            ← documentazione interna (NON pubblicare)
 - **WhatsApp resta spento** finché il numero non è verificato dal titolare.
 - **Le foto del preventivo non lasciano il dispositivo.** Nessun dato personale finisce nell’URL, in log o in analytics (non ce ne sono).
 - Si pubblica solo `dist/`. Il controllo `scripts/verifica-build.mjs` blocca la build se contiene recapiti non approvati, bozze o riferimenti ai materiali d’archivio.
+
+## Pubblicazione
+
+Ogni push sul branch `main` viene compilato e pubblicato automaticamente da Vercel (progetto `brservicenardo`, Root Directory `sito`, `npm ci` → `npm run build` → `dist`). Prima del push: `npx astro check`, `npm run build`, `npx vitest run`, `npx playwright test`.
