@@ -61,7 +61,7 @@ test.describe('Rotte, metadati e immagini', () => {
     await page.getByLabel('Cerca nel catalogo').fill('tm5');
     await page.getByRole('button', { name: 'Cerca' }).click();
     await expect(page).toHaveURL(/\/catalogo\/\?q=tm5/);
-    await expect(page.locator('[data-scheda]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-scheda]:visible').first()).toHaveAttribute('data-id', 'bimby-tm5');
   });
 
   test('sitemap e robots', async ({ request }) => {

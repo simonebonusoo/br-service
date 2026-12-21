@@ -28,6 +28,8 @@ export const ROTTE = [
   '/catalogo/folletto-vk140-nuovo/',
   '/catalogo/folletto-vk150-nuovo/',
   '/catalogo/folletto-vk220s-nuovo/',
+  '/catalogo/cavo-alimentazione-7-m-folletto-vk140/',
+  '/catalogo/granuli-profumati-lavanda-3-bustine/',
   '/catalogo/bimby-tm5/',
   '/catalogo/bimby-tm6/',
   '/catalogo/bimby-tm7/',

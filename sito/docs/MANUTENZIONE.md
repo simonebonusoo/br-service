@@ -83,6 +83,15 @@ In `src/data/prodotti.ts` copia un blocco esistente nell’elenco e cambia `id`,
 
 La compatibilità (`compatibilita`) va indicata solo con una fonte verificabile (URL e data di consultazione), come per i sacchetti FP140/150.
 
+### Ricambi, accessori e consumabili del fornitore
+
+Stanno in `src/data/ricambi.ts`, una voce `ricambio({ … })` per articolo (nome, modelli compatibili, descrizione, cosa è incluso). La foto è in `src/assets/prodotti/ricambi/` con **lo stesso nome dell’`id`** (es. `cavo-di-alimentazione-7-m-per-folletto-vk140.webp`): il collegamento è automatico, non serve toccare `immagini.ts`.
+
+- Per togliere un articolo: cancella la sua voce (e la foto).
+- Per nasconderlo senza cancellarlo: in `ricambio()` non c’è il campo `pubblicato`; sposta la voce in un commento.
+- **Non scrivere i codici del fornitore** né il suo nome: finirebbero nella ricerca pubblica. La build si blocca se nelle pagine compare il nome del fornitore.
+- Il prezzo si aggiunge come per gli altri articoli, con l’`id` della voce in `src/data/listino.ts`; senza prezzo approvato compare “Prezzo su richiesta”.
+
 ### Foto del negozio
 
 Le foto di ambiente sono in `src/assets/foto/` e sono usate in `src/pages/index.astro` e nelle altre pagine. Per sostituirne una, tieni lo stesso nome file (e proporzioni simili) oppure aggiorna l’`import` nella pagina.

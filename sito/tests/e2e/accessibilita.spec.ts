@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PRODOTTI_PUBBLICATI } from '../../src/data/prodotti';
 
 test.describe('Accessibilità e robustezza', () => {
   test('skip link porta al contenuto', async ({ page }) => {
@@ -22,7 +23,7 @@ test.describe('Accessibilità e robustezza', () => {
       expect(invisibili, r).toBe(0);
     }
     await page.goto('/catalogo/');
-    await expect(page.locator('[data-scheda]:visible')).toHaveCount(14);
+    await expect(page.locator('[data-scheda]:visible')).toHaveCount(PRODOTTI_PUBBLICATI.length);
     await ctx.close();
   });
 

@@ -200,7 +200,7 @@ function aggiornaVuoto(f: Filtri) {
   }
   if (testo) {
     testo.textContent = soloSuRichiesta
-      ? 'Non pubblichiamo ancora ricambi e accessori online: li cerchiamo noi, originali o compatibili. Indica il modello del tuo apparecchio, il codice del pezzo o allega una foto.'
+      ? 'Non trovi il pezzo tra quelli a catalogo? Lo cerchiamo noi, originale o compatibile: indica il modello del tuo apparecchio, il codice del pezzo o allega una foto.'
       : 'Prova con un altro modello o azzera i filtri. Se il pezzo non è a catalogo, chiedilo al negozio: ti rispondiamo con disponibilità e prezzo.';
   }
   if (link) {

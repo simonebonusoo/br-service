@@ -14,8 +14,25 @@ import tm6 from '../assets/prodotti/tm6.webp';
 import tm7 from '../assets/prodotti/tm7.png';
 import fp140 from '../assets/foto/sacchetti-fp140-150.jpg';
 
+import { FOTO_NON_SCONTORNATE, RICAMBI } from './ricambi';
+
+type Foto = { src: ImageMetadata; alt: string; scontornata: boolean };
+
+/** Ricambi del fornitore: una foto per articolo in assets/prodotti/ricambi/<id>.<estensione>. */
+const fileRicambi = import.meta.glob<{ default: ImageMetadata }>('../assets/prodotti/ricambi/*.{webp,jpg,jpeg,png}', {
+  eager: true,
+});
+const fotoRicambi: Record<string, Foto> = {};
+for (const [percorso, modulo] of Object.entries(fileRicambi)) {
+  const id = percorso.split('/').pop()!.replace(/\.[^.]+$/, '');
+  const ricambio = RICAMBI.find((r) => r.id === id);
+  if (!ricambio) continue;
+  fotoRicambi[id] = { src: modulo.default, alt: ricambio.nome, scontornata: !FOTO_NON_SCONTORNATE.has(id) };
+}
+
 /** Articoli senza voce qui mostrano il segnaposto “Foto in arrivo”. */
-export const IMMAGINI_PRODOTTI: Record<string, { src: ImageMetadata; alt: string; scontornata: boolean }> = {
+export const IMMAGINI_PRODOTTI: Record<string, Foto> = {
+  ...fotoRicambi,
   'folletto-vk140-nuovo': { src: vk140, alt: 'Folletto VK140 blu petrolio con frontale bianco', scontornata: true },
   'folletto-vk150-nuovo': { src: vk150, alt: 'Folletto VK150 bianco con dettagli grafite', scontornata: true },
   'folletto-vk220s-nuovo': { src: vk220s, alt: 'Folletto VK220S bianco con base a rulli', scontornata: true },

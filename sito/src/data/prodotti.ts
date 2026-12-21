@@ -13,7 +13,9 @@
  * collegala in src/data/immagini.ts, poi una riga in LISTINO_ARTICOLI.
  */
 
-export type Linea = 'folletto' | 'bimby' | 'ricambi' | 'accessori' | 'consumabili';
+import { RICAMBI } from './ricambi';
+
+export type Linea ='folletto' | 'bimby' | 'ricambi' | 'accessori' | 'consumabili';
 export type Stato = 'nuovo' | 'rigenerato';
 
 export interface Compatibilita {
@@ -348,6 +350,8 @@ export const PRODOTTI: Prodotto[] = [
     fotoFonte: 'Foto del negozio, sito brservicenardo.it (copia del 23/02/2023), file 9-2880w.jpg',
     pubblicato: false, // ritirato dal catalogo su richiesta del titolare (19/12/2026), da reinserire più avanti,
   },
+  // Ricambi, accessori e consumabili del fornitore: vedi src/data/ricambi.ts
+  ...RICAMBI,
 ];
 
 export const PRODOTTI_PUBBLICATI = PRODOTTI.filter((p) => p.pubblicato);
@@ -355,9 +359,9 @@ export const PRODOTTI_PUBBLICATI = PRODOTTI.filter((p) => p.pubblicato);
 export const LINEE: Record<Linea, { nome: string; descrizione: string }> = {
   folletto: { nome: 'Folletto', descrizione: 'Scope elettriche nuove e rigenerate, dalla serie 120 alla 220S.' },
   bimby: { nome: 'Bimby', descrizione: 'Robot da cucina rigenerati.' },
-  ricambi: { nome: 'Ricambi', descrizione: 'Originali e compatibili, su richiesta con codice o foto.' },
-  accessori: { nome: 'Accessori', descrizione: 'Spazzole, lame, spatole e kit, su richiesta.' },
-  consumabili: { nome: 'Consumabili', descrizione: 'Sacchetti, filtri e profumatori.' },
+  ricambi: { nome: 'Ricambi', descrizione: 'Ricambi compatibili per Folletto e Bimby; altri pezzi su richiesta con codice o foto.' },
+  accessori: { nome: 'Accessori', descrizione: 'Spazzole, tubi, panni pulilava e accessori ricondizionati.' },
+  consumabili: { nome: 'Consumabili', descrizione: 'Sacchetti, filtri e granuli profumati.' },
 };
 
 export const STATI: Record<Stato, string> = { nuovo: 'Nuovo', rigenerato: 'Rigenerato' };

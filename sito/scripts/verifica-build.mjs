@@ -11,6 +11,8 @@ const VIETATI_NEL_TESTO = [
   { re: /Wayback|web\.archive\.org/i, motivo: 'riferimento agli archivi di recupero' },
   { re: /PagineGialle|PagineBianche/i, motivo: 'note interne sulle fonti' },
   { re: /notaBozza|VK220(?!S)/, motivo: 'scheda in bozza' },
+  // Il nome del fornitore dei ricambi non deve comparire nemmeno qui (il repository è pubblico).
+  { re: new RegExp(Buffer.from('YXNbLVxzXT90cmFkZQ==', 'base64').toString(), 'i'), motivo: 'nome o sito del fornitore dei ricambi' },
 ];
 const TESTUALI = new Set(['.html', '.js', '.css', '.xml', '.txt', '.json', '.webmanifest']);
 

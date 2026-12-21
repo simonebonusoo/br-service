@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { scegli, sorvegliaConsole, tendina } from './utili';
+import { PRODOTTI_PUBBLICATI } from '../../src/data/prodotti';
+
+const TOTALE = PRODOTTI_PUBBLICATI.length;
 
 const visibili = (page: import('@playwright/test').Page) => page.locator('[data-scheda]:visible');
 
@@ -7,14 +10,15 @@ test.describe('Catalogo', () => {
   test('ricerca per nome, codice e modello', async ({ page }) => {
     const c = sorvegliaConsole(page);
     await page.goto('/catalogo/');
-    await expect(visibili(page)).toHaveCount(14);
-    await expect(page.locator('[data-conteggio]')).toHaveText('14 articoli');
+    await expect(visibili(page)).toHaveCount(TOTALE);
+    await expect(page.locator('[data-conteggio]')).toHaveText(`${TOTALE} articoli`);
     await page.getByLabel('Cerca per nome, modello o codice').fill('vk 150');
     // Il modello esatto per primo, poi gli articoli compatibili
     await expect(visibili(page).first()).toHaveAttribute('data-id', /^folletto-vk150/);
     await page.getByLabel('Cerca per nome, modello o codice').fill('TM5');
-    await expect(visibili(page)).toHaveCount(1);
-    await expect(page.locator('[data-conteggio]')).toHaveText('1 articolo su 14');
+    // Prima il Bimby TM5, poi i suoi ricambi
+    await expect(visibili(page).first()).toHaveAttribute('data-id', 'bimby-tm5');
+    await expect(page.locator('[data-conteggio]')).toContainText(`su ${TOTALE}`);
     await page.getByLabel('Cerca per nome, modello o codice').fill('FP140');
     // I sacchetti sono fuori catalogo: stato vuoto con invito a chiederli al negozio
     await expect(visibili(page)).toHaveCount(0);
@@ -39,7 +43,7 @@ test.describe('Catalogo', () => {
     await expect(visibili(page)).toHaveCount(3);
     await expect(page).toHaveURL(/linea=bimby.*stato=rigenerato/);
     await page.getByRole('button', { name: 'Azzera filtri', exact: true }).first().click();
-    await expect(visibili(page)).toHaveCount(14);
+    await expect(visibili(page)).toHaveCount(TOTALE);
     await expect(page).toHaveURL(/\/catalogo\/$/);
     await expect(linea).toHaveValue('');
     await expect(tendina(page, 'linea')).toHaveText('Tutte');
@@ -87,11 +91,13 @@ test.describe('Catalogo', () => {
     await expect(visibili(page)).toHaveCount(1);
     await page.getByRole('button', { name: 'Cancella la ricerca' }).click();
     await expect(cerca).toHaveValue('');
-    await expect(visibili(page)).toHaveCount(14);
+    await expect(visibili(page)).toHaveCount(TOTALE);
   });
 
-  test('ricambi su richiesta portano al preventivo con il tipo giusto', async ({ page }) => {
+  test('ricambi a catalogo; quelli non trovati portano al preventivo con il tipo giusto', async ({ page }) => {
     await page.goto('/catalogo/?linea=ricambi');
+    await expect(visibili(page)).toHaveCount(PRODOTTI_PUBBLICATI.filter((p) => p.linea === 'ricambi').length);
+    await page.goto('/catalogo/?linea=ricambi&q=pezzo-inesistente');
     await expect(page.locator('[data-vuoto]')).toBeVisible();
     await expect(page.locator('[data-vuoto-titolo]')).toHaveText('Ricambi su richiesta');
     await expect(page.locator('[data-vuoto-link]')).toHaveAttribute('href', '/preventivo/?percorso=acquisto&tipo=ricambio');
@@ -99,26 +105,35 @@ test.describe('Catalogo', () => {
 
   test('ordinamento', async ({ page }) => {
     await page.goto('/catalogo/?ordina=nome-desc');
-    const nomi = await visibili(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.nome));
-    expect(nomi[0]).toBe('Folletto VK220S');
-    expect(nomi.at(-1)).toBe('Bimby TM5'); // ordinamento numerico: TM7 > TM6 > TM5
+    const nomi = await visibili(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.nome ?? ''));
+    const attesi = [...nomi].sort((a, b) => b.localeCompare(a, 'it', { numeric: true }));
+    expect(nomi).toEqual(attesi);
+    // ordinamento numerico: TM7 > TM6 > TM5
+    expect(nomi.indexOf('Bimby TM7')).toBeLessThan(nomi.indexOf('Bimby TM5'));
   });
 
   test('ordinamento per prezzo: gli articoli senza prezzo restano in fondo', async ({ page }) => {
     await page.goto('/catalogo/?ordina=prezzo');
-    let ids = await visibili(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id));
-    expect(ids[0]).toBe('folletto-vk121');
-    expect(ids.at(-1)).toBe('folletto-vk200');
+    const leggi = () => visibili(page).evaluateAll((els) => els.map((e) => [(e as HTMLElement).dataset.id, (e as HTMLElement).dataset.prezzo]));
+    const senzaPrezzoInFondo = (righe: Array<Array<string | undefined>>) => {
+      const primo = righe.findIndex(([, p]) => !p);
+      expect(primo).toBeGreaterThan(0);
+      expect(righe.slice(primo).every(([, p]) => !p)).toBe(true);
+    };
+    let righe = await leggi();
+    expect(righe[0][0]).toBe('folletto-vk121');
+    senzaPrezzoInFondo(righe);
     await page.goto('/catalogo/?ordina=prezzo-desc');
-    ids = await visibili(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id));
-    expect(ids[0]).toBe('bimby-tm7');
-    expect(ids.at(-1)).toBe('folletto-vk200');
+    righe = await leggi();
+    expect(righe[0][0]).toBe('bimby-tm7');
+    senzaPrezzoInFondo(righe);
   });
 
-  test('Nuovo mostra solo i Folletto nuovi', async ({ page }) => {
+  test('Nuovo mostra solo gli articoli nuovi', async ({ page }) => {
     await page.goto('/catalogo/');
     await page.locator('.segmentato label', { hasText: 'Nuovo' }).click();
-    await expect(visibili(page)).toHaveCount(3);
+    await expect(visibili(page)).toHaveCount(PRODOTTI_PUBBLICATI.filter((p) => p.stato === 'nuovo').length);
+    await expect(page.locator('[data-scheda][data-stato="rigenerato"]:visible')).toHaveCount(0);
     await expect(page).toHaveURL(/stato=nuovo/);
   });
 
