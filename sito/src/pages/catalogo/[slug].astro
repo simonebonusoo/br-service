@@ -105,7 +105,6 @@ const titolo = `${p.nome} ${STATI[p.stato].toLowerCase()}`;
           />
           <span class="galleria__zoom" aria-hidden="true"><Icona nome="zoom" /></span>
         </button>
-        <p class="didascalia">{p.fotoFonte.startsWith('Fotogramma') ? 'Foto del modello dal video del negozio.' : 'Foto scattata in negozio.'}</p>
         <dialog class="zoom" data-zoom aria-label={`Foto ingrandita: ${p.nome}`}>
           <form method="dialog">
             <button class="zoom__chiudi" aria-label="Chiudi l’ingrandimento"><Icona nome="chiudi" /></button>
@@ -164,18 +163,11 @@ const titolo = `${p.nome} ${STATI[p.stato].toLowerCase()}`;
           {
             p.compatibilita && (
               <section aria-labelledby="compat-titolo">
-                <h2 id="compat-titolo" class="dettagli__titolo">Compatibilità verificata</h2>
+                <h2 id="compat-titolo" class="dettagli__titolo">Compatibilità</h2>
                 <p>{p.compatibilita.nota}</p>
                 <ul role="list" class="modelli">
                   {p.compatibilita.modelli.map((m) => <li>{m}</li>)}
                 </ul>
-                <p class="piccolo">
-                  Fonte:{' '}
-                  <a href={p.compatibilita.fonte.url} target="_blank" rel="noopener">
-                    {p.compatibilita.fonte.titolo}
-                  </a>
-                  , consultata il {new Date(p.compatibilita.fonte.consultata).toLocaleDateString('it-IT')}.
-                </p>
               </section>
             )
           }
@@ -193,15 +185,15 @@ const titolo = `${p.nome} ${STATI[p.stato].toLowerCase()}`;
       <section class="sezione su-carta correlati" aria-labelledby="correlati-titolo">
         <div class="contenitore">
           <div class="testata-sezione">
-            <p class="etichetta">{p.linea === 'consumabili' ? 'Apparecchi compatibili' : correlati.length ? 'Alternative compatibili' : 'Della stessa linea'}</p>
+            <p class="etichetta">{p.linea === 'consumabili' ? 'Apparecchi compatibili' : correlati.length && p.compatibilita ? 'Alternative compatibili' : 'Della stessa linea'}</p>
             <h2 id="correlati-titolo">
               {p.linea === 'consumabili' ? (
                 <>
                   Pensati per <span class="accento">questi Folletto.</span>
                 </>
-              ) : correlati.length ? (
+              ) : correlati.length && p.compatibilita ? (
                 <>
-                  Stessi consumabili, <span class="accento">altre scelte.</span>
+                  Stessi sacchetti, <span class="accento">altre scelte.</span>
                 </>
               ) : (
                 <>
@@ -209,7 +201,6 @@ const titolo = `${p.nome} ${STATI[p.stato].toLowerCase()}`;
                 </>
               )}
             </h2>
-            {correlati.length > 0 && p.compatibilita && <p class="piccolo">Collegati perché usano gli stessi consumabili secondo la fonte Vorwerk indicata nella scheda.</p>}
           </div>
           <ul role="list" class="griglia-correlati">
             {[...correlati, ...altri].map((c, i) => <SchedaProdotto prodotto={c} ordine={i} />)}

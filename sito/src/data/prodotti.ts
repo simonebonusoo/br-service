@@ -178,7 +178,7 @@ export const PRODOTTI: Prodotto[] = [
     'Il Folletto verde della serie 135, con Super-Filtrello dedicato.',
     [
       'Scopa elettrica con sacchetto della serie 135, con corpo verde e parte anteriore chiara.',
-      'Usa il Super-Filtrello dedicato a VK135 e VK136, ancora presente nello shop ufficiale Vorwerk.',
+      'Usa il Super-Filtrello dedicato a VK135 e VK136.',
     ],
     { compatibilita: SUPER_FILTRELLO_135, correlati: ['folletto-vk136'] },
   ),

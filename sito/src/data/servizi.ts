@@ -81,7 +81,7 @@ export const SERVIZI: Servizio[] = [
     titolo: 'Vendita di rigenerati e nuovi',
     breve: 'Folletto e Bimby rigenerati, consumabili nuovi.',
     intro:
-      'Nel catalogo trovi i modelli Folletto e Bimby che trattiamo in versione rigenerata, insieme ai consumabili. Ti mostriamo l’apparecchio in negozio prima dell’acquisto.',
+      'Nel catalogo trovi Folletto nuovi e rigenerati e Bimby rigenerati. Ti mostriamo l’apparecchio in negozio prima dell’acquisto.',
     cosaPortare: ['Il tuo vecchio apparecchio, se vuoi un confronto o una valutazione.'],
     fotoUtili: ['Nessuna foto necessaria: indica il modello che ti interessa.'],
     valutazione: [
