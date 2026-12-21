@@ -149,8 +149,9 @@ const elencoLd = {
     z-index: 20;
     display: grid;
     gap: var(--s-2);
-    /* Spazio sopra la barra, così quando resta ferma non è attaccata all’intestazione */
-    padding: 1.25rem 0 0.6rem;
+    /* Sopra la barra lo stesso spazio che c’è sotto (riga del conteggio + margine),
+       così quando resta ferma è centrata tra l’intestazione e i prodotti */
+    padding: calc(var(--s-2) + 2rem + 0.6rem) 0 0.6rem;
     margin-bottom: var(--s-5);
     background: var(--bianco-caldo);
   }
