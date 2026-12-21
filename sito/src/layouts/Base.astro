@@ -13,6 +13,9 @@ interface Props {
   /** Percorso canonico, es. "/catalogo/" */
   percorso: string;
   immagineSocial?: string;
+  /** Testo alternativo e dimensioni dell’immagine social, se diversa da quella predefinita. */
+  immagineSocialAlt?: string;
+  immagineSocialDim?: { larghezza: number; altezza: number };
   datiStrutturati?: Record<string, unknown>[];
   noindex?: boolean;
   sezioneAttiva?: 'home' | 'servizi' | 'catalogo' | 'preventivo' | 'contatti' | '';
@@ -23,6 +26,8 @@ const {
   descrizione,
   percorso,
   immagineSocial = '/og-image.jpg',
+  immagineSocialAlt = 'BR Service, ricambi e assistenza Folletto e Bimby a Nardò',
+  immagineSocialDim = { larghezza: 1200, altezza: 630 },
   datiStrutturati = [],
   noindex = false,
   sezioneAttiva = '',
@@ -41,6 +46,8 @@ const immagine = new URL(immagineSocial, sito).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titoloCompleto}</title>
     <meta name="description" content={descrizione} />
+    <link rel="alternate" hreflang="it-IT" href={canonico} />
+    <link rel="alternate" hreflang="x-default" href={canonico} />
     <link rel="canonical" href={canonico} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#1c1b20" />
@@ -59,10 +66,14 @@ const immagine = new URL(immagineSocial, sito).href;
     <meta property="og:description" content={descrizione} />
     <meta property="og:url" content={canonico} />
     <meta property="og:image" content={immagine} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="BR Service, ricambi e assistenza Folletto e Bimby a Nardò" />
+    <meta property="og:image:width" content={String(immagineSocialDim.larghezza)} />
+    <meta property="og:image:height" content={String(immagineSocialDim.altezza)} />
+    <meta property="og:image:alt" content={immagineSocialAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titoloCompleto} />
+    <meta name="twitter:description" content={descrizione} />
+    <meta name="twitter:image" content={immagine} />
+    <meta name="twitter:image:alt" content={immagineSocialAlt} />
 
     {datiStrutturati.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 

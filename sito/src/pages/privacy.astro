@@ -1,12 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import { NEGOZIO, INDIRIZZO_COMPLETO } from '../data/negozio';
+import { datiBriciole } from '../lib/seo';
 ---
 
 <Base
   titolo="Privacy"
   descrizione="Come il sito di BR Service tratta i dati: nessun cookie di profilazione, nessun analytics, preventivo conservato solo sul tuo dispositivo."
   percorso="/privacy/"
+  datiStrutturati={[datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Privacy', url: '/privacy/' }])]}
 >
   <article class="contenitore testo-legale">
     <p class="etichetta">Informativa</p>

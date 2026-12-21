@@ -13,6 +13,10 @@ test.describe('Rotte, metadati e immagini', () => {
       expect(titolo.length).toBeLessThanOrEqual(70);
       const desc = await page.locator('meta[name="description"]').getAttribute('content');
       expect(desc?.length ?? 0).toBeGreaterThan(50);
+      expect(desc?.length ?? 0).toBeLessThanOrEqual(160);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/www\.brservicenardo\.it\//);
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
       const canonico = await page.locator('link[rel="canonical"]').getAttribute('href');
       expect(canonico).toBe(`https://www.brservicenardo.it${rotta}`);
       // Ogni immagine ha un attributo alt e dimensioni esplicite
@@ -64,6 +68,33 @@ test.describe('Rotte, metadati e immagini', () => {
     await expect(page.locator('[data-scheda]:visible').first()).toHaveAttribute('data-id', 'bimby-tm5');
   });
 
+  test('il negozio è collegato alla scheda Google', async ({ page }) => {
+    await page.goto('/contatti/');
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s));
+    const negozio = ld.find((d) => d['@type'] === 'Store');
+    expect(negozio.sameAs[0]).toMatch(/^https:\/\/maps\.google\.com\/\?cid=\d+$/);
+    expect(negozio.geo['@type']).toBe('GeoCoordinates');
+    expect(negozio.telephone).toBe('+3908331703864');
+    expect(ld.some((d) => d['@type'] === 'BreadcrumbList')).toBe(true);
+  });
+
+  test('home: nome del sito e FAQ', async ({ page }) => {
+    await page.goto('/');
+    const tipi = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s)['@type']);
+    expect(tipi).toEqual(expect.arrayContaining(['Store', 'WebSite', 'FAQPage']));
+  });
+
+  test('anteprima social della scheda prodotto usa la sua foto', async ({ page, request }) => {
+    await page.goto('/catalogo/folletto-vk150/');
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(og).toMatch(/\/_astro\/vk150\..*\.png$/);
+    const larghezza = Number(await page.locator('meta[property="og:image:width"]').getAttribute('content'));
+    expect(larghezza).toBeGreaterThan(200);
+    const r = await request.get(new URL(og!).pathname);
+    expect(r.status()).toBe(200);
+    expect(r.headers()['content-type']).toContain('image/png');
+  });
+
   test('sitemap e robots', async ({ request }) => {
     const s = await (await request.get('/sitemap.xml')).text();
     for (const r of ROTTE) expect(s).toContain(`https://www.brservicenardo.it${r}</loc>`);
@@ -86,9 +117,8 @@ test.describe('Rotte, metadati e immagini', () => {
       const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s));
       return ld.find((d) => d['@type'] === 'Product');
     };
-    const senza = await prodotto('/catalogo/folletto-vk200/');
-    expect(senza.offers).toBeUndefined();
-    expect(senza.itemCondition).toBe('https://schema.org/RefurbishedCondition');
+    // Senza prezzo di listino nessun Product: Google lo segnalerebbe come non valido.
+    expect(await prodotto('/catalogo/folletto-vk200/')).toBeUndefined();
     const fisso = await prodotto('/catalogo/folletto-vk121/');
     expect(fisso.offers).toMatchObject({ '@type': 'Offer', price: '195.00', priceCurrency: 'EUR' });
     const nuovo = await prodotto('/catalogo/folletto-vk150-nuovo/');

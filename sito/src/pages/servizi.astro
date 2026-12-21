@@ -31,14 +31,16 @@ const serviziLd = SERVIZI.map((s) => ({
   '@type': 'Service',
   name: s.titolo,
   description: s.intro,
+  serviceType: s.titolo,
+  url: `${NEGOZIO.sito}/servizi/#${s.id}`,
   provider: { '@id': `${NEGOZIO.sito}/#negozio` },
-  areaServed: 'Nardò (LE)',
+  areaServed: [{ '@type': 'City', name: 'Nardò' }, { '@type': 'AdministrativeArea', name: 'Provincia di Lecce' }],
 }));
 ---
 
 <Base
   titolo="Riparazioni, revisione, ricambi e rigenerati"
-  descrizione="Riparazione e revisione di Folletto e Bimby, ricambi originali e compatibili, vendita di rigenerati a Nardò. Cosa portare, quali foto aiutano e come funziona la valutazione."
+  descrizione="Riparazione e revisione di Folletto e Bimby, ricambi originali e compatibili, vendita di rigenerati a Nardò (LE). Cosa portare e come funziona la valutazione."
   percorso="/servizi/"
   sezioneAttiva="servizi"
   datiStrutturati={[datiNegozio(), ...serviziLd, datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Servizi', url: '/servizi/' }])]}

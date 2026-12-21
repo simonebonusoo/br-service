@@ -9,7 +9,7 @@ import { LINEE, PRODOTTI_PUBBLICATI, STATI, type Prodotto } from '../../data/pro
 import { LISTINO_ARTICOLI } from '../../data/listino';
 import { etichettaPrezzoBreve, prezzoEffettivo } from '../../lib/prezzi';
 import logoSito from '../../assets/marchio/logo-su-chiaro.png';
-import { datiBriciole, datiNegozio } from '../../lib/seo';
+import { datiBriciole, datiNegozio, datiProdotto, descrizioneMeta } from '../../lib/seo';
 import { NEGOZIO } from '../../data/negozio';
 
 export function getStaticPaths() {
@@ -22,6 +22,9 @@ interface Props {
 const { prodotto: p } = Astro.props;
 const img = IMMAGINI_PRODOTTI[p.id];
 const grande = await getImage({ src: img?.src ?? logoSito, format: 'webp' });
+// Anteprima social nelle dimensioni reali della foto, in un formato letto da tutti i social:
+// PNG per le foto scontornate (lo sfondo trasparente in JPEG diventerebbe nero), JPEG per le altre.
+const social = img ? await getImage({ src: img.src, format: img.scontornata ? 'png' : 'jpeg', quality: 82 }) : null;
 const prezzo = prezzoEffettivo(LISTINO_ARTICOLI[p.id]);
 const etichetta = etichettaPrezzoBreve(prezzo);
 const correlati = p.correlati.map((id) => PRODOTTI_PUBBLICATI.find((x) => x.id === id)).filter((x) => x !== undefined);
@@ -38,46 +41,35 @@ const candidati = PRODOTTI_PUBBLICATI.filter((x) => x.id !== p.id && !p.correlat
   .map((c) => c.x);
 const altri = candidati.slice(0, Math.max(0, 4 - correlati.length));
 
-const prodottoLd: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: p.nome,
-  model: p.modello,
-  brand: { '@type': 'Brand', name: p.marca },
-  ...(img ? { image: new URL(grande.src, NEGOZIO.sito).href } : {}),
-  description: p.descrizione.join(' '),
-  itemCondition: p.stato === 'rigenerato' ? 'https://schema.org/RefurbishedCondition' : 'https://schema.org/NewCondition',
-};
-// Offerta solo con prezzo certo e approvato.
-if (prezzo.tipo === 'fisso') {
-  prodottoLd.offers = {
-    '@type': 'Offer',
-    price: (prezzo.centesimi / 100).toFixed(2),
-    priceCurrency: 'EUR',
-    seller: { '@id': `${NEGOZIO.sito}/#negozio` },
-  };
-} else if (prezzo.tipo === 'intervallo') {
-  prodottoLd.offers = {
-    '@type': 'AggregateOffer',
-    lowPrice: (prezzo.minCentesimi / 100).toFixed(2),
-    highPrice: (prezzo.maxCentesimi / 100).toFixed(2),
-    priceCurrency: 'EUR',
-    seller: { '@id': `${NEGOZIO.sito}/#negozio` },
-  };
-}
+// Product con offerta solo se il listino ha un prezzo approvato (vedi lib/seo.ts).
+const prodottoLd = datiProdotto({
+  nome: p.nome,
+  modello: p.modello,
+  marca: p.marca,
+  descrizione: p.descrizione.join(' '),
+  percorso: `/catalogo/${p.slug}/`,
+  rigenerato: p.stato === 'rigenerato',
+  prezzo,
+  immagine: img ? new URL(grande.src, NEGOZIO.sito).href : undefined,
+});
 const titolo = `${p.nome} ${STATI[p.stato].toLowerCase()}`;
 // Titolo entro i 70 caratteri quando possibile: i nomi lunghi dei ricambi rinunciano a “a Nardò”.
 const titoloPagina = [`${titolo} a Nardò`, titolo, p.nome].find((t) => `${t} · BR Service Nardò`.length <= 70) ?? p.nome;
+// Description entro 160 caratteri: località e negozio in testa, poi la sintesi della scheda.
+const descrizione = descrizioneMeta(`${titolo} a Nardò da BR Service. ${p.sintesi} Preventivo online, ritiro in negozio.`);
 ---
 
 <Base
   titolo={titoloPagina}
-  descrizione={`${p.nome} (${STATI[p.stato].toLowerCase()}) da BR Service a Nardò. ${p.sintesi} Aggiungilo al preventivo: prezzo e disponibilità li conferma il negozio.`}
+  descrizione={descrizione}
+  immagineSocial={img ? social!.src : undefined}
+  immagineSocialAlt={img?.alt}
+  immagineSocialDim={img ? { larghezza: Number(social!.attributes.width), altezza: Number(social!.attributes.height) } : undefined}
   percorso={`/catalogo/${p.slug}/`}
   sezioneAttiva="catalogo"
   datiStrutturati={[
     datiNegozio(),
-    prodottoLd,
+    ...(prodottoLd ? [prodottoLd] : []),
     datiBriciole([
       { nome: 'Home', url: '/' },
       { nome: 'Catalogo', url: '/catalogo/' },

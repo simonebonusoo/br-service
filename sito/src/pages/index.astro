@@ -10,7 +10,7 @@ import { PRODOTTI_PUBBLICATI } from '../data/prodotti';
 import { FAQ } from '../data/faq';
 import { NEGOZIO } from '../data/negozio';
 import { etichettaFasce } from '../lib/orari';
-import { datiNegozio } from '../lib/seo';
+import { datiNegozio, datiSito } from '../lib/seo';
 import banco from '../assets/foto/negozio-banco.jpg';
 import ingresso from '../assets/foto/negozio-ingresso.jpg';
 import bianchi from '../assets/foto/folletto-bianchi-esposti.jpg';
@@ -36,10 +36,10 @@ const faqLd = {
 
 <Base
   titolo="BR Service Nardò — Ricambi e assistenza Folletto e Bimby"
-  descrizione="Riparazioni, ricambi originali e compatibili, Folletto nuovi e rigenerati, Bimby rigenerati a Nardò (LE). Richiedi un preventivo online o passa in Via Leone Tolstoj 72."
+  descrizione="Riparazioni, ricambi originali e compatibili, Folletto nuovi e rigenerati, Bimby rigenerati a Nardò (LE). Preventivo online o in negozio, Via Leone Tolstoj 72."
   percorso="/"
   sezioneAttiva="home"
-  datiStrutturati={[datiNegozio(), faqLd]}
+  datiStrutturati={[datiNegozio(), datiSito(), faqLd]}
 >
   <!-- Apertura -->
   <section class="eroe" aria-labelledby="eroe-titolo">

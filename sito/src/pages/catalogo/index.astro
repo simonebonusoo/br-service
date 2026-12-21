@@ -5,6 +5,7 @@ import SchedaProdotto from '../../components/SchedaProdotto.astro';
 import '../../styles/filtri.css';
 import { LINEE, PRODOTTI_PUBBLICATI, STATI, type Linea } from '../../data/prodotti';
 import { datiBriciole, datiNegozio } from '../../lib/seo';
+import { NEGOZIO } from '../../data/negozio';
 
 const linee = Object.keys(LINEE) as Linea[];
 const conteggio = (l: Linea) => PRODOTTI_PUBBLICATI.filter((p) => p.linea === l).length;
@@ -16,7 +17,7 @@ const elencoLd = {
   itemListElement: PRODOTTI_PUBBLICATI.map((p, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    url: `https://www.brservicenardo.it/catalogo/${p.slug}/`,
+    url: `${NEGOZIO.sito}/catalogo/${p.slug}/`,
     name: p.nome,
   })),
 };
@@ -24,7 +25,7 @@ const elencoLd = {
 
 <Base
   titolo="Catalogo Folletto e Bimby, ricambi e accessori"
-  descrizione="Folletto nuovi e rigenerati dalla serie 120 alla VK220S, Bimby TM5, TM6 e TM7 rigenerati, ricambi e accessori compatibili. Cerca per modello o codice e chiedi il preventivo."
+  descrizione="Folletto nuovi e rigenerati dalla serie 120 alla VK220S, Bimby TM5, TM6 e TM7 rigenerati, ricambi e accessori a Nardò. Cerca per modello e chiedi il preventivo."
   percorso="/catalogo/"
   sezioneAttiva="catalogo"
   datiStrutturati={[datiNegozio(), elencoLd, datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Catalogo', url: '/catalogo/' }])]}

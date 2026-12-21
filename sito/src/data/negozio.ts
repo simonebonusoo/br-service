@@ -115,8 +115,24 @@ export const NEGOZIO = {
     fonte: 'Sito 2023 e Nextdoor: “finanziamenti personalizzati”. Condizioni e partner non documentati.',
   },
 
+  /**
+   * Profilo dell’attività su Google (scheda Maps verificata). Usato nei dati strutturati
+   * (`sameAs`, `hasMap`, `geo`) per legare il sito alla scheda. Il CID è l’identificativo
+   * stabile della scheda: se la scheda venisse ricreata, aggiornalo da Google Maps.
+   */
+  google: {
+    nomeScheda: 'BR Service - Ricambi e Assistenza Vorwerk',
+    cid: '10867112818365158178',
+    /** Coordinate del segnaposto sulla scheda Google (gradi decimali, WGS84). */
+    geo: { lat: 40.1762232, lng: 18.0402146 },
+    fonte: 'Scheda Google Maps, letta il 21/12/2026',
+  },
+
   sito: 'https://www.brservicenardo.it',
 } as const;
+
+/** Link stabile alla scheda Google dell’attività. */
+export const LINK_SCHEDA_GOOGLE = `https://maps.google.com/?cid=${NEGOZIO.google.cid}`;
 
 export const INDIRIZZO_COMPLETO = `${NEGOZIO.indirizzo.via}, ${NEGOZIO.indirizzo.cap} ${NEGOZIO.indirizzo.citta} (${NEGOZIO.indirizzo.provincia})`;
 

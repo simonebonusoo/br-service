@@ -8,6 +8,7 @@ import { INTERVENTI, LISTINO_ARTICOLI } from '../data/listino';
 import { IMMAGINI_PRODOTTI } from '../data/immagini';
 import { LINEE, PRODOTTI_PUBBLICATI, STATI } from '../data/prodotti';
 import { etichettaPrezzoBreve, prezzoEffettivo } from '../lib/prezzi';
+import { datiBriciole } from '../lib/seo';
 
 const articoli = await Promise.all(
   PRODOTTI_PUBBLICATI.map(async (p) => {
@@ -77,6 +78,7 @@ const voci = PRODOTTI_PUBBLICATI.map((p) => {
   descrizione="Preventivo per riparazione o acquisto di Folletto e Bimby: stima in tempo reale, foto facoltative e invio del riepilogo al negozio BR Service di Nardò."
   percorso="/preventivo/"
   sezioneAttiva="preventivo"
+  datiStrutturati={[datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Preventivo', url: '/preventivo/' }])]}
 >
   <section class="testata contenitore" aria-labelledby="prev-titolo">
     <p class="etichetta">Preventivo</p>
