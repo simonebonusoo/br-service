@@ -72,21 +72,30 @@ test.describe('Preventivo · acquisto', () => {
     await expect(page).toHaveURL(/\/preventivo\/$/);
   });
 
-  test('copia del riepilogo: il testo copiato corrisponde al riepilogo', async ({ page, context, browserName }) => {
-    test.skip(browserName !== 'chromium');
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:4322' });
-    await page.goto('/preventivo/?articolo=folletto-vk200&quantita=1');
+  test('scarica il preventivo in PDF con il riepilogo', async ({ page }) => {
+    await page.goto('/preventivo/?articolo=folletto-vk150&quantita=2');
     await page.locator('#nome').waitFor({ state: 'attached' });
     await avanti(page);
     await page.locator('#nome').fill('Anna');
-    await page.locator('[data-copia]').click();
-    await expect(page.locator('.notifica')).toContainText('Riepilogo copiato');
-    const testo = await page.evaluate(() => navigator.clipboard.readText());
-    expect(testo).toContain('Buongiorno BR Service');
-    expect(testo).toContain('1. Folletto VK200');
-    expect(testo).toContain('Qtà 1');
-    expect(testo).toContain('Grazie, Anna');
-    expect(testo).not.toMatch(/(^|\s)0(,00)?\s?€/);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-pdf]').click()]);
+    expect(download.suggestedFilename()).toMatch(/^preventivo-br-service-acquisto-\d{4}-\d{2}-\d{2}\.pdf$/);
+    const percorso = await download.path();
+    const fs = await import('node:fs');
+    const pdf = fs.readFileSync(percorso!);
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+    await expect(page.locator('.notifica')).toContainText('PDF scaricato');
+  });
+
+  test('dalla home il preventivo riparte dal primo passaggio e dall’inizio della pagina', async ({ page }) => {
+    await page.goto('/preventivo/?articolo=bimby-tm5&quantita=1');
+    await avanti(page);
+    await expect(page.locator('#t-invio')).toBeVisible();
+    await page.goto('/preventivo/?percorso=acquisto&tipo=ricambio');
+    await expect(page.locator('#t-articoli')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await page.goto('/preventivo/?percorso=riparazione');
+    await expect(page.locator('[data-pannello]:not([hidden]) .pannello__titolo').first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 });
 

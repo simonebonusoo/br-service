@@ -82,14 +82,23 @@ const SUPER_FILTRELLO_135: Compatibilita = {
 };
 
 const STATO_NUOVO = 'Listino del negozio comunicato dal titolare il 19/12/2026 (Folletto nuovi).';
+// Dotazioni comunicate dal titolare il 21/12/2026.
 const INCLUSO_NUOVO = [
-  'L’apparecchio nuovo nel modello indicato.',
-  'Accessori in dotazione e condizioni di vendita: li elenca il negozio nella risposta al preventivo.',
+  '2 anni di garanzia, con certificato di garanzia BR Service.',
+  '6 profumatori.',
+  '6 sacchetti.',
 ];
 
 const INCLUSO_RIGENERATO = [
-  'L’apparecchio nel modello indicato, controllato dal negozio.',
-  'Accessori, sacchetti e condizioni di vendita: li elenca il negozio nella risposta al preventivo.',
+  '1 anno di garanzia, con certificato di garanzia BR Service.',
+  '6 profumatori.',
+  '6 sacchetti.',
+];
+
+const INCLUSO_BIMBY_RIGENERATO = [
+  '1 anno di garanzia, con certificato di garanzia BR Service.',
+  'Ricettario.',
+  'Accessori.',
 ];
 
 function folletto(
@@ -247,7 +256,7 @@ export const PRODOTTI: Prodotto[] = [
       'Robot da cucina Bimby TM31 con boccale in acciaio, bilancia integrata e display con comandi a tasti e manopola.',
       'Una scelta solida per chi vuole un Bimby affidabile senza le funzioni connesse dei modelli recenti.',
     ],
-    incluso: INCLUSO_RIGENERATO,
+    incluso: INCLUSO_BIMBY_RIGENERATO,
     correlati: ['bimby-tm5'],
     quantitaMassima: 3,
     fotoFonte: 'Fotogramma del video del negozio BR-Service-TV-V3.mp4 (scena “Scopri il catalogo Bimby”)',
@@ -269,7 +278,7 @@ export const PRODOTTI: Prodotto[] = [
       'Robot da cucina Bimby TM5 con display a sfioramento e manopola di selezione.',
       'Chiedi in negozio quali accessori e chiavette ricette accompagnano il pezzo disponibile.',
     ],
-    incluso: INCLUSO_RIGENERATO,
+    incluso: INCLUSO_BIMBY_RIGENERATO,
     correlati: ['bimby-tm6', 'bimby-tm7'],
     quantitaMassima: 3,
     fotoFonte: 'Fotogramma del video del negozio BR-Service-TV-V3.mp4 (scena “Scopri il catalogo Bimby”)',
@@ -290,7 +299,7 @@ export const PRODOTTI: Prodotto[] = [
       'Robot da cucina Bimby TM6 con display a sfioramento e manopola di selezione.',
       'Accessori in dotazione e condizioni del pezzo disponibile li conferma il negozio nel preventivo.',
     ],
-    incluso: INCLUSO_RIGENERATO,
+    incluso: INCLUSO_BIMBY_RIGENERATO,
     correlati: ['bimby-tm7', 'bimby-tm5'],
     quantitaMassima: 3,
     fotoFonte: 'Foto fornita dal titolare il 21/12/2026',
@@ -311,7 +320,7 @@ export const PRODOTTI: Prodotto[] = [
       'Robot da cucina Bimby TM7, l’ultima generazione, con display a sfioramento.',
       'Accessori in dotazione e condizioni del pezzo disponibile li conferma il negozio nel preventivo.',
     ],
-    incluso: INCLUSO_RIGENERATO,
+    incluso: INCLUSO_BIMBY_RIGENERATO,
     correlati: ['bimby-tm6', 'bimby-tm5'],
     quantitaMassima: 3,
     fotoFonte: 'Foto fornita dal titolare il 21/12/2026',

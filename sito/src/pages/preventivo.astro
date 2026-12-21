@@ -2,7 +2,7 @@
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icona from '../components/Icona.astro';
-import { NEGOZIO, numeroWhatsApp } from '../data/negozio';
+import { NEGOZIO, INDIRIZZO_COMPLETO, numeroWhatsApp } from '../data/negozio';
 import { INTERVENTI, LISTINO_ARTICOLI } from '../data/listino';
 import { IMMAGINI_PRODOTTI } from '../data/immagini';
 import { LINEE, PRODOTTI_PUBBLICATI, STATI } from '../data/prodotti';
@@ -45,6 +45,15 @@ const dati = {
   whatsapp: numeroWhatsApp(),
   motivoWhatsApp: NEGOZIO.whatsapp.motivoDisattivo,
   altroAttivo: NEGOZIO.piccoliElettrodomestici.attivo,
+  negozio: {
+    nome: NEGOZIO.nome,
+    indirizzo: INDIRIZZO_COMPLETO,
+    telefono: NEGOZIO.telefono.valore.visualizzato,
+    cellulare: NEGOZIO.cellulare.visualizzato,
+    email: NEGOZIO.email.valore,
+    partitaIva: NEGOZIO.partitaIva.valore,
+    sito: 'brservicenardo.it',
+  },
 };
 
 const linee = Object.keys(LINEE) as Array<keyof typeof LINEE>;
@@ -285,17 +294,17 @@ const linee = Object.keys(LINEE) as Array<keyof typeof LINEE>;
             <button type="button" class="btn btn--whatsapp btn--largo" data-whatsapp aria-describedby="wa-motivo e-invio">
               <Icona nome="whatsapp" /> Continua su WhatsApp
             </button>
+            <button type="button" class="btn btn--chiaro btn--largo" data-pdf><Icona nome="scarica" /> Scarica PDF</button>
             <p class="aiuto wa-motivo" id="wa-motivo" data-wa-motivo hidden></p>
-            <button type="button" class="btn btn--chiaro btn--largo" data-copia><Icona nome="copia" /> Copia riepilogo</button>
             <button type="button" class="btn btn--chiaro btn--largo" data-condividi hidden><Icona nome="condividi" /> Condividi le foto…</button>
             <p class="aiuto" data-condividi-nota hidden>Si apre il menu di condivisione del dispositivo: scegli tu l’app e il destinatario, per esempio la chat con BR Service.</p>
           </div>
           <div class="alternative">
-            <p class="legenda">WhatsApp non si apre?</p>
+            <p class="legenda">Preferisci non usare WhatsApp?</p>
             <p class="aiuto">
-              Copia il riepilogo e invialo come preferisci, oppure chiamaci al{' '}
-              <a href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a> o scrivi a{' '}
-              <a href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a>.
+              Scarica il preventivo in PDF e invialo per email a{' '}
+              <a href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a>, oppure portalo in negozio o mostralo dal telefono. Per qualsiasi dubbio chiamaci al{' '}
+              <a href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a>.
             </p>
           </div>
         </section>
@@ -905,7 +914,6 @@ const linee = Object.keys(LINEE) as Array<keyof typeof LINEE>;
     .invio-azioni {
       grid-template-columns: 1fr 1fr;
     }
-    .invio-azioni > :first-child,
     .invio-azioni .wa-motivo,
     .invio-azioni [data-condividi-nota] {
       grid-column: 1 / -1;

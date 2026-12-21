@@ -2,6 +2,7 @@
  * Preventivo: percorsi Riparazione e Acquisto, calcolo in tempo reale,
  * foto solo locali, riepilogo unico per schermo, copia e WhatsApp.
  */
+import { scaricaPdf, type DatiNegozioPdf } from './pdf';
 import './tendina';
 import {
   etichettaPrezzo,
@@ -44,6 +45,7 @@ interface Dati {
   whatsapp: string | null;
   motivoWhatsApp: string;
   altroAttivo: boolean;
+  negozio: DatiNegozioPdf;
 }
 
 const DATI = JSON.parse(document.getElementById('dati-preventivo')?.textContent ?? '{}') as Dati;
@@ -140,7 +142,8 @@ function leggiParametri() {
     stato.passo = 0;
     cambiato = true;
   } else if (percorso === 'riparazione' || percorso === 'acquisto') {
-    if (stato.percorso !== percorso) stato.passo = 0;
+    // Arrivando da un link (home, servizi…) il preventivo riparte sempre dal primo passaggio.
+    stato.passo = 0;
     stato.percorso = percorso;
     cambiato = true;
   }
@@ -197,9 +200,16 @@ function mostra(direzione: 'avanti' | 'indietro' | 'nessuna' = 'nessuna', fuoco 
   if (fuoco && direzione !== 'nessuna') {
     const titolo = $<HTMLElement>(`[data-pannello="${id}"] .pannello__titolo`);
     titolo?.focus({ preventScroll: true });
-    const top = (passaggi.hidden ? modulo : passaggi).getBoundingClientRect().top + scrollY - 96;
-    if (scrollY > top) scrollTo({ top, behavior: movimentoRidotto() ? 'auto' : 'smooth' });
+    vaiInCima();
   }
+}
+
+/** Riporta la vista all’inizio del preventivo (barra dei passaggi o modulo), sotto l’intestazione. */
+function vaiInCima() {
+  const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) * 16 || 72;
+  const ancora = passaggi.hidden ? modulo : passaggi;
+  const top = Math.max(0, ancora.getBoundingClientRect().top + scrollY - header - 16);
+  if (Math.abs(scrollY - top) > 2) scrollTo({ top, behavior: movimentoRidotto() ? 'auto' : 'smooth' });
 }
 
 function disegnaPassaggi() {
@@ -219,7 +229,8 @@ function disegnaPassaggi() {
     pannelli.forEach((p) => (p.hidden = p.dataset.pannello !== 'percorso'));
     nav.hidden = true;
     passaggi.hidden = true;
-    $<HTMLElement>('#t-percorso')?.focus();
+    $<HTMLElement>('#t-percorso')?.focus({ preventScroll: true });
+    vaiInCima();
     aggiornaSommario();
   });
   percorsoLi.append(pb);
@@ -1043,7 +1054,7 @@ btnWa.addEventListener('click', () => {
   if (!DATI.whatsapp || !riepilogo.url) {
     waMotivo.hidden = false;
     waMotivo.textContent = DATI.motivoWhatsApp;
-    $<HTMLButtonElement>('[data-copia]')?.focus();
+    $<HTMLButtonElement>('[data-pdf]')?.focus();
     return;
   }
   const problemi = riepilogo.blocchi.filter((b) => b !== 'WhatsApp non configurato');
@@ -1063,32 +1074,19 @@ linkApri.addEventListener('click', () => {
   notificaGlobale('WhatsApp aperto in una nuova scheda: controlla il testo e premi invio lì.');
 });
 
-/* Copia riepilogo */
-async function copia(testo: string): Promise<boolean> {
+/* Scarica il preventivo in PDF */
+const btnPdf = $<HTMLButtonElement>('[data-pdf]')!;
+btnPdf.addEventListener('click', async () => {
+  if (!riepilogo || !stato.percorso || btnPdf.disabled) return;
+  btnPdf.disabled = true;
   try {
-    await navigator.clipboard.writeText(testo);
-    return true;
+    await scaricaPdf({ percorso: stato.percorso, nome: stato.nome.trim(), riepilogo, negozio: DATI.negozio });
+    notificaGlobale('PDF scaricato: lo trovi nei download del dispositivo.');
   } catch {
-    const t = document.createElement('textarea');
-    t.value = testo;
-    t.setAttribute('readonly', '');
-    t.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
-    document.body.append(t);
-    t.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    t.remove();
-    return ok;
+    notificaGlobale('Non è stato possibile creare il PDF. Riprova o chiamaci.');
+  } finally {
+    btnPdf.disabled = false;
   }
-}
-$('[data-copia]')!.addEventListener('click', async () => {
-  if (!riepilogo) return;
-  const ok = await copia(riepilogo.testo);
-  notificaGlobale(ok ? 'Riepilogo copiato: incollalo dove preferisci.' : 'Copia non riuscita: seleziona il testo del riepilogo e copialo a mano.');
 });
 
 /* Condivisione nativa delle foto */
@@ -1132,7 +1130,8 @@ btnIndietro.addEventListener('click', () => {
     nav.hidden = true;
     passaggi.hidden = true;
     $('[data-ricomincia]')!.hidden = true;
-    $<HTMLElement>('#t-percorso')?.focus();
+    $<HTMLElement>('#t-percorso')?.focus({ preventScroll: true });
+    vaiInCima();
     aggiornaSommario();
   }
 });
@@ -1153,7 +1152,8 @@ dialogoElimina.addEventListener('close', () => {
   passaggi.hidden = true;
   $('[data-ricomincia]')!.hidden = true;
   aggiornaSommario();
-  $<HTMLElement>('#t-percorso')?.focus();
+  $<HTMLElement>('#t-percorso')?.focus({ preventScroll: true });
+  vaiInCima();
   notificaGlobale('Preventivo eliminato.');
 });
 modulo.addEventListener('submit', (e) => e.preventDefault());
@@ -1278,6 +1278,5 @@ contenitore.hidden = false;
 ripristinaCampi();
 if (stato.percorso) mostra('nessuna', false);
 aggiornaSommario();
-if (tipoFuoriPreselezionato && pannelloCorrente() === 'articoli') {
-  requestAnimationFrame(() => $('[data-fuori-elenco]')?.scrollIntoView({ block: 'center' }));
-}
+// La pagina si apre sempre dall’inizio, anche se il preventivo era già avviato.
+scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });

@@ -25,7 +25,9 @@ const grande = await getImage({ src: img?.src ?? logoSito, format: 'webp' });
 const prezzo = prezzoEffettivo(LISTINO_ARTICOLI[p.id]);
 const etichetta = etichettaPrezzoBreve(prezzo);
 const correlati = p.correlati.map((id) => PRODOTTI_PUBBLICATI.find((x) => x.id === id)).filter((x) => x !== undefined);
-const altri = PRODOTTI_PUBBLICATI.filter((x) => x.linea === p.linea && x.id !== p.id && !p.correlati.includes(x.id)).slice(0, 4 - correlati.length);
+// Prima i compatibili, poi gli altri della stessa linea, poi il resto del catalogo: sempre 4 proposte.
+const candidati = PRODOTTI_PUBBLICATI.filter((x) => x.id !== p.id && !p.correlati.includes(x.id));
+const altri = [...candidati.filter((x) => x.linea === p.linea), ...candidati.filter((x) => x.linea !== p.linea)].slice(0, Math.max(0, 4 - correlati.length));
 
 const prodottoLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -185,19 +187,15 @@ const titolo = `${p.nome} ${STATI[p.stato].toLowerCase()}`;
       <section class="sezione su-carta correlati" aria-labelledby="correlati-titolo">
         <div class="contenitore">
           <div class="testata-sezione">
-            <p class="etichetta">{p.linea === 'consumabili' ? 'Apparecchi compatibili' : correlati.length && p.compatibilita ? 'Alternative compatibili' : 'Della stessa linea'}</p>
+            <p class="etichetta">{p.linea === 'consumabili' ? 'Apparecchi compatibili' : 'Ti potrebbe interessare'}</p>
             <h2 id="correlati-titolo">
               {p.linea === 'consumabili' ? (
                 <>
                   Pensati per <span class="accento">questi Folletto.</span>
                 </>
-              ) : correlati.length && p.compatibilita ? (
-                <>
-                  Stessi sacchetti, <span class="accento">altre scelte.</span>
-                </>
               ) : (
                 <>
-                  Altri modelli <span class="accento">{LINEE[p.linea].nome}.</span>
+                  Altri prodotti <span class="accento">del nostro catalogo.</span>
                 </>
               )}
             </h2>

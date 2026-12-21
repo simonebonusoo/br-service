@@ -5,6 +5,15 @@ import { EVENTO, numeroArticoli } from './carrello';
 
 const movimentoRidotto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Ogni pagina si apre dall’inizio: il browser non ripristina posizioni di scorrimento vecchie.
+   Fa eccezione solo un’ancora (#sezione) nell’indirizzo. Il catalogo, tornando da una scheda,
+   ripristina da sé la posizione in cui eri. */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && !location.hash && !location.pathname.startsWith('/catalogo')) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+});
+
 /* Intestazione: ombra quando la pagina scorre */
 const intestazione = document.querySelector<HTMLElement>('[data-intestazione]');
 if (intestazione) {
