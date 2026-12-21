@@ -26,6 +26,8 @@ interface Voce {
   incluso: string[];
   /** Foto ritagliata dal catalogo cartaceo (non dal sito del fornitore). */
   fotoCatalogo?: boolean;
+  /** Foto trovata e fornita dal titolare. */
+  fotoTitolare?: boolean;
 }
 
 const CONSULTATA = '2026-12-21';
@@ -59,23 +61,17 @@ function ricambio(v: Voce): Prodotto {
       : {}),
     correlati: [],
     quantitaMassima: 10,
-    fotoFonte: v.fotoCatalogo
-      ? 'Foto ritagliata dal catalogo cartaceo del fornitore, usata con il suo consenso.'
-      : 'Foto del fornitore, usata con il suo consenso (dicembre 2026).',
+    fotoFonte: v.fotoTitolare
+      ? 'Foto fornita dal titolare il 21/12/2026.'
+      : v.fotoCatalogo
+        ? 'Foto ritagliata dal catalogo cartaceo del fornitore, usata con il suo consenso.'
+        : 'Foto del fornitore, usata con il suo consenso (dicembre 2026).',
     pubblicato: true,
   };
 }
 
 /** Foto da mostrare su sfondo neutro (ritagli dal catalogo cartaceo, non scontornati). */
 export const FOTO_NON_SCONTORNATE = new Set<string>([
-  "panno-fughe-pulilava-folletto-sp520-530",
-  "piastra-portapanno-pulilava-folletto-sp7",
-  "sottospazzola-setole-folletto-vk7",
-  "spazzola-tipo-hd35-folletto-vk130-136",
-  "tubo-con-spallaccio-avvolgibile-folletto-vk130-140",
-  "kit-tubo-premium-folletto-vk150-220s",
-  "kit-tubo-bianco-folletto-vk7",
-  "guarnizione-coperchio-bimby-tm31",
 ]);
 
 export const RICAMBI: Prodotto[] = [
@@ -677,7 +673,7 @@ export const RICAMBI: Prodotto[] = [
     sintesi: "Ricambio compatibile per Folletto SP7.",
     descrizione: ["Ricambio compatibile di nuova produzione, non originale Vorwerk Folletto."],
     incluso: ["1 pezzo."],
-    fotoCatalogo: true,
+    fotoTitolare: true,
   }),
   ricambio({
     id: "coppia-rulli-tappeto-folletto-et340-eb350-351",
@@ -925,7 +921,7 @@ export const RICAMBI: Prodotto[] = [
     sintesi: "Ricambio compatibile per Folletto VK7.",
     descrizione: ["Ricambio compatibile di nuova produzione, non originale Vorwerk Folletto."],
     incluso: ["1 pezzo."],
-    fotoCatalogo: true,
+    fotoTitolare: true,
   }),
   ricambio({
     id: "spazzola-tipo-hd20-folletto-vk120-122",
@@ -991,7 +987,6 @@ export const RICAMBI: Prodotto[] = [
     sintesi: "Ricambio compatibile per Folletto VK130 VK131 VK135 VK136.",
     descrizione: ["Spazzola tipo HD35 con testa snodata e rotelle.", "Ricambio compatibile di nuova produzione, non originale Vorwerk Folletto."],
     incluso: ["1 pezzo."],
-    fotoCatalogo: true,
   }),
   ricambio({
     id: "snodo-spazzola-folletto-hd35",
@@ -1447,7 +1442,7 @@ export const RICAMBI: Prodotto[] = [
     sintesi: "Ricambio compatibile per Folletto VK130 VK131 VK135 VK136 VK140.",
     descrizione: ["Ricambio compatibile di nuova produzione, non originale Vorwerk Folletto."],
     incluso: ["1 pezzo."],
-    fotoCatalogo: true,
+    fotoTitolare: true,
   }),
   ricambio({
     id: "kit-tubo-premium-folletto-vk150-220s",
@@ -1461,7 +1456,7 @@ export const RICAMBI: Prodotto[] = [
     sintesi: "Ricambio compatibile per Folletto VK150 VK200 VK220S.",
     descrizione: ["Tubo flessibile in versione premium, completo di bocchette.", "Ricambio compatibile di nuova produzione, non originale Vorwerk Folletto."],
     incluso: ["1 tubo flessibile.", "1 spazzola tonda con setole.", "1 spazzola stretta in velluto.", "1 lancia.", "1 adattatore."],
-    fotoCatalogo: true,
+    fotoTitolare: true,
   }),
   ricambio({
     id: "kit-tubo-bianco-folletto-vk7",
@@ -1475,7 +1470,7 @@ export const RICAMBI: Prodotto[] = [
     sintesi: "Ricambio compatibile per Folletto VK7.",
     descrizione: ["Kit con tubo flessibile bianco e bocchette.", "Ricambio compatibile di nuova produzione, non originale Vorwerk Folletto."],
     incluso: ["1 tubo flessibile.", "1 spazzola tonda con setole.", "1 spazzola stretta in velluto.", "1 lancia.", "1 adattatore."],
-    fotoCatalogo: true,
+    fotoTitolare: true,
   }),
   ricambio({
     id: "adattatore-elettrificato-folletto-vk130-150",
@@ -1827,7 +1822,7 @@ export const RICAMBI: Prodotto[] = [
     sintesi: "Ricambio compatibile per Bimby TM31.",
     descrizione: ["Ricambio compatibile di nuova produzione, non originale Vorwerk Bimby."],
     incluso: ["1 pezzo."],
-    fotoCatalogo: true,
+    fotoTitolare: true,
   }),
   ricambio({
     id: "farfalla-bimby-tm5",
