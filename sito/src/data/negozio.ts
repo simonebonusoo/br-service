@@ -32,9 +32,10 @@ export const NEGOZIO = {
   nome: 'BR Service',
   nomeEsteso: 'BR Service — Ricambi e Assistenza',
   ragioneSociale: {
-    valore: 'FIORITA ANNA',
+    // Il titolare chiede che nel sito compaia solo il nome dell’attività, mai il nome della persona.
+    valore: 'BR Service',
     verifica: 'confermato',
-    fonte: 'Conferma del titolare',
+    fonte: 'Richiesta del titolare (21/12/2026)',
   } as Dato<string>,
   partitaIva: {
     valore: '05350060751',
