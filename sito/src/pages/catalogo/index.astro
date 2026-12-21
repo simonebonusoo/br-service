@@ -28,7 +28,6 @@ const elencoLd = {
   sezioneAttiva="catalogo"
   datiStrutturati={[datiNegozio(), elencoLd, datiBriciole([{ nome: 'Home', url: '/' }, { nome: 'Catalogo', url: '/catalogo/' }])]}
 >
-  <div class="testa-catalogo" data-testa-catalogo>
   <section class="testata-pagina contenitore" aria-labelledby="catalogo-titolo">
     <div>
       <p class="etichetta" data-entra>Catalogo</p>
@@ -39,7 +38,7 @@ const elencoLd = {
     </p>
   </section>
 
-  <div class="contenitore">
+  <section class="contenitore catalogo" aria-label="Articoli">
     <form class="filtri" action="/catalogo/" method="get" role="search" aria-label="Filtra il catalogo" data-filtri>
       <div class="barra">
         <div class="barra__cerca">
@@ -104,10 +103,6 @@ const elencoLd = {
         <button type="reset" class="azzera" data-azzera hidden>Azzera filtri</button>
       </div>
     </form>
-  </div>
-  </div>
-
-  <section class="contenitore catalogo" aria-label="Articoli">
 
     <ul role="list" class="griglia" data-griglia>
       {PRODOTTI_PUBBLICATI.map((p, i) => <SchedaProdotto prodotto={p} ordine={i} carica={i < 4 ? 'eager' : 'lazy'} intestazione="h2" />)}
@@ -149,34 +144,19 @@ const elencoLd = {
     display: none;
   }
   .filtri {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
     display: grid;
     gap: var(--s-2);
-    padding: 0.5rem 0 0.6rem;
-  }
-
-  /* Titolo, introduzione e filtri restano fermi: sotto scorrono solo i prodotti.
-     Sui telefoni e sugli schermi bassi resterebbe troppo poco spazio, quindi scorre tutto. */
-  .testa-catalogo {
+    /* Spazio sopra la barra, così quando resta ferma non è attaccata all’intestazione */
+    padding: 1.25rem 0 0.6rem;
     margin-bottom: var(--s-5);
     background: var(--bianco-caldo);
   }
-  @media (min-width: 48rem) and (min-height: 34rem) {
-    .testa-catalogo {
-      position: sticky;
-      top: var(--header-h);
-      z-index: 20;
-      margin-bottom: 0;
-      padding-bottom: var(--s-4);
-      transition: box-shadow var(--durata-breve) ease;
-    }
-    .testa-catalogo.ferma {
-      box-shadow: 0 10px 18px -16px rgb(28 27 32 / 0.35);
-    }
-    .testa-catalogo .testata-pagina {
-      padding-block: clamp(1.25rem, 1rem + 1.5vw, 2.5rem) clamp(1rem, 0.75rem + 1vw, 1.75rem);
-    }
-    .catalogo {
-      padding-top: var(--s-5);
+  @media (max-width: 47.99rem) {
+    .filtri {
+      position: static;
     }
   }
 
