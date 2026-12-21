@@ -298,7 +298,7 @@ function validaPasso(): boolean {
     const a = stato.acquisto;
     if (a.righe.length === 0 && a.richieste.length === 0) {
       errore('articoli', 'Aggiungi almeno un articolo dal catalogo o una richiesta fuori elenco.');
-      $<HTMLSelectElement>('[data-nuovo-articolo]')?.focus();
+      $<HTMLInputElement>('[data-scelta-cerca]')?.focus();
       return false;
     }
     const vuota = a.richieste.find((x) => !pulisci(x.descrizione));
@@ -628,7 +628,7 @@ function rimuoviRiga(li: HTMLElement, azione: () => void, etichetta: string) {
     disegnaRighe();
     aggiornaSommario();
     const dopo = $$<HTMLButtonElement>('.riga__rimuovi', listaRighe);
-    (dopo[Math.min(i, dopo.length - 1)] ?? $<HTMLSelectElement>('[data-nuovo-articolo]'))?.focus();
+    (dopo[Math.min(i, dopo.length - 1)] ?? $<HTMLInputElement>('[data-scelta-cerca]'))?.focus();
     annuncia(`${etichetta} rimosso dal preventivo.`);
   };
   if (movimentoRidotto()) fatto();
@@ -728,6 +728,21 @@ function disegnaRighe() {
     li.append(ic, info, del, wrap, sub, err);
     listaRighe.append(li);
   });
+  segnaNelPreventivo();
+}
+
+/** Nel selettore evidenzia gli articoli già nel preventivo, con la quantità. */
+function segnaNelPreventivo() {
+  const quantita = new Map(stato.acquisto.righe.map((r) => [r.id, r.quantita]));
+  document.querySelectorAll<HTMLLIElement>('[data-scelta-elenco] .selettore__voce').forEach((li) => {
+    const q = quantita.get(li.dataset.id ?? '') ?? 0;
+    li.classList.toggle('nel-preventivo', q > 0);
+    const nota = li.querySelector<HTMLElement>('[data-nel-preventivo]');
+    if (nota) {
+      nota.hidden = q === 0;
+      nota.textContent = q > 0 ? `Nel preventivo: ${q}` : '';
+    }
+  });
 }
 
 function sottototaleRiga(p: PrezzoVoce, q: number) {
@@ -738,14 +753,102 @@ function sottototaleRiga(p: PrezzoVoce, q: number) {
   return 'Da valutare';
 }
 
-const selNuovo = $<HTMLSelectElement>('[data-nuovo-articolo]')!;
-$('[data-aggiungi-articolo]')!.addEventListener('click', () => {
-  const art = articoloPerId(selNuovo.value);
-  if (!art) {
-    errore('articoli', 'Scegli un articolo dall’elenco.');
-    selNuovo.focus();
-    return;
+/* ---------- Selettore articoli: stessi filtri del catalogo, aggiunta con un tocco ---------- */
+/** Minuscole, senza accenti né separatori (VK 150 = vk150, VK130‑131 = vk130131). */
+const normScelta = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\-_/.\u2010-\u2015]+/g, '');
+const sceltaCerca = $<HTMLInputElement>('[data-scelta-cerca]')!;
+const sceltaPulisci = $<HTMLButtonElement>('[data-scelta-pulisci]')!;
+const sceltaLinea = $<HTMLSelectElement>('[data-scelta-linea]')!;
+const sceltaStati = $$<HTMLInputElement>('[data-scelta-stato]');
+const sceltaAzzera = $<HTMLButtonElement>('[data-scelta-azzera]')!;
+const sceltaElenco = $<HTMLUListElement>('[data-scelta-elenco]')!;
+const sceltaCornice = sceltaElenco.parentElement!;
+const sceltaSu = $<HTMLButtonElement>('[data-scelta-su]')!;
+const sceltaConteggio = $<HTMLElement>('[data-scelta-conteggio]')!;
+const sceltaVuoto = $<HTMLElement>('[data-scelta-vuoto]')!;
+const sceltaVoci = $$<HTMLLIElement>('.selettore__voce', sceltaElenco).map((li) => ({
+  li,
+  linea: li.dataset.linea ?? '',
+  stato: li.dataset.stato ?? '',
+  testo: normScelta(li.dataset.cerca ?? ''),
+}));
+
+function inCimaAllElenco() {
+  // Senza animazione: dopo un cambio di filtro l'elenco riparte subito dall'inizio
+  sceltaElenco.style.scrollBehavior = 'auto';
+  sceltaElenco.scrollTop = 0;
+  sceltaElenco.style.scrollBehavior = '';
+  sceltaSu.hidden = true;
+}
+
+function filtraScelta() {
+  const parole = sceltaCerca.value.split(/\s+/).map(normScelta).filter(Boolean);
+  const linea = sceltaLinea.value;
+  const statoScelto = sceltaStati.find((r) => r.checked)?.value ?? '';
+  let n = 0;
+  for (const v of sceltaVoci) {
+    const ok =
+      (!linea || v.linea === linea) && (!statoScelto || v.stato === statoScelto) && parole.every((p) => v.testo.includes(p));
+    v.li.hidden = !ok;
+    if (ok) n++;
   }
+  sceltaConteggio.textContent = n === 1 ? '1 articolo' : `${n} articoli`;
+  sceltaVuoto.hidden = n > 0;
+  sceltaCornice.hidden = n === 0;
+  sceltaPulisci.hidden = !sceltaCerca.value;
+  sceltaAzzera.hidden = !(sceltaCerca.value || linea || statoScelto);
+  inCimaAllElenco();
+}
+sceltaCerca.addEventListener('input', filtraScelta);
+sceltaCerca.addEventListener('keydown', (e) => {
+  // Invio non invia il modulo; Esc svuota la ricerca
+  if (e.key === 'Enter') e.preventDefault();
+  if (e.key === 'Escape' && sceltaCerca.value) {
+    e.preventDefault();
+    sceltaCerca.value = '';
+    filtraScelta();
+  }
+});
+sceltaPulisci.addEventListener('click', () => {
+  sceltaCerca.value = '';
+  filtraScelta();
+  sceltaCerca.focus();
+});
+sceltaLinea.addEventListener('change', filtraScelta);
+sceltaStati.forEach((r) => r.addEventListener('change', filtraScelta));
+sceltaAzzera.addEventListener('click', () => {
+  sceltaCerca.value = '';
+  sceltaLinea.value = '';
+  sceltaLinea.dispatchEvent(new Event('change'));
+  sceltaStati.forEach((r) => (r.checked = r.value === ''));
+  filtraScelta();
+  sceltaCerca.focus();
+});
+function scegliLinea(linea: string) {
+  sceltaLinea.value = linea;
+  sceltaLinea.dispatchEvent(new Event('change'));
+}
+
+// "Torna su" compare dopo un po' di scorrimento nell'elenco
+sceltaElenco.addEventListener(
+  'scroll',
+  () => {
+    sceltaSu.hidden = sceltaElenco.scrollTop < 240;
+  },
+  { passive: true },
+);
+sceltaSu.addEventListener('click', () => {
+  sceltaElenco.scrollTo({ top: 0, behavior: movimentoRidotto() ? 'auto' : 'smooth' });
+  sceltaCerca.focus({ preventScroll: true });
+});
+
+function aggiungiArticolo(id: string, pulsante?: HTMLButtonElement) {
+  const art = articoloPerId(id);
+  if (!art) return;
+  // Le righe del preventivo stanno sopra il selettore: compensa l'altezza aggiunta
+  // così la pagina non salta e l'elenco resta dov'era sotto il dito.
+  const primaTop = sceltaCornice.getBoundingClientRect().top;
   errore('articoli', '');
   const riga = stato.acquisto.righe.find((r) => r.id === art.id);
   if (riga) riga.quantita = Math.min(art.max, riga.quantita + 1);
@@ -753,8 +856,22 @@ $('[data-aggiungi-articolo]')!.addEventListener('click', () => {
   salvaStato();
   disegnaRighe();
   aggiornaSommario();
-  selNuovo.value = '';
+  const scarto = sceltaCornice.getBoundingClientRect().top - primaTop;
+  if (scarto) window.scrollBy({ top: scarto, behavior: 'instant' as ScrollBehavior });
   annuncia(`${art.nome} aggiunto al preventivo.`);
+  if (pulsante) {
+    const testo = pulsante.querySelector<HTMLElement>('.selettore__aggiungi-testo');
+    pulsante.classList.add('aggiunto');
+    if (testo) testo.textContent = 'Aggiunto';
+    window.setTimeout(() => {
+      pulsante.classList.remove('aggiunto');
+      if (testo) testo.textContent = 'Aggiungi';
+    }, 1600);
+  }
+}
+sceltaElenco.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-aggiungi-id]');
+  if (b) aggiungiArticolo(b.dataset.aggiungiId ?? '', b);
 });
 
 const fuoriTipo = $<HTMLSelectElement>('[data-fuori-tipo]')!;
@@ -1270,6 +1387,9 @@ function ripristinaCampi() {
   disegnaFoto();
   disegnaRighe();
   if (tipoFuoriPreselezionato) fuoriTipo.value = tipoFuoriPreselezionato;
+  // Chi arriva cercando un ricambio o un accessorio trova già filtrata la linea giusta.
+  if (tipoFuoriPreselezionato === 'ricambio') scegliLinea('ricambi');
+  if (tipoFuoriPreselezionato === 'accessorio') scegliLinea('accessori');
 }
 
 leggiParametri();

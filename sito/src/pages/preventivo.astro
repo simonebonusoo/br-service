@@ -2,11 +2,12 @@
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icona from '../components/Icona.astro';
+import '../styles/filtri.css';
 import { NEGOZIO, INDIRIZZO_COMPLETO, numeroWhatsApp } from '../data/negozio';
 import { INTERVENTI, LISTINO_ARTICOLI } from '../data/listino';
 import { IMMAGINI_PRODOTTI } from '../data/immagini';
 import { LINEE, PRODOTTI_PUBBLICATI, STATI } from '../data/prodotti';
-import { prezzoEffettivo } from '../lib/prezzi';
+import { etichettaPrezzoBreve, prezzoEffettivo } from '../lib/prezzi';
 
 const articoli = await Promise.all(
   PRODOTTI_PUBBLICATI.map(async (p) => {
@@ -19,6 +20,7 @@ const articoli = await Promise.all(
       linea: p.linea,
       lineaNome: LINEE[p.linea].nome,
       stato: STATI[p.stato],
+      statoId: p.stato,
       max: p.quantitaMassima,
       prezzo: prezzoEffettivo(LISTINO_ARTICOLI[p.id]),
       img: mini?.src ?? '',
@@ -57,6 +59,17 @@ const dati = {
 };
 
 const linee = Object.keys(LINEE) as Array<keyof typeof LINEE>;
+const lineeConArticoli = linee.filter((l) => articoli.some((a) => a.linea === l));
+
+/** Voci del selettore: testo di ricerca con nome, modelli compatibili e linea (mai codici del fornitore). */
+const voci = PRODOTTI_PUBBLICATI.map((p) => {
+  const a = articoli.find((x) => x.id === p.id)!;
+  return {
+    ...a,
+    cerca: [p.nome, p.modello, ...(p.compatibilita?.modelli ?? []), LINEE[p.linea].nome, a.stato].join(' ').toLowerCase(),
+    prezzoBreve: a.prezzo.tipo === 'da-valutare' ? '' : etichettaPrezzoBreve(a.prezzo),
+  };
+});
 ---
 
 <Base
@@ -219,29 +232,90 @@ const linee = Object.keys(LINEE) as Array<keyof typeof LINEE>;
 
           <div class="aggiungi">
             <h3 class="aggiungi__titolo">Aggiungi dal catalogo</h3>
-            <div class="aggiungi__riga">
-              <div class="campo aggiungi__sel">
-                <label for="nuovo-articolo">Articolo</label>
-                <select id="nuovo-articolo" class="select" data-nuovo-articolo data-tendina>
-                  <option value="">Scegli un articolo…</option>
-                  {
-                    linee
-                      .filter((l) => articoli.some((a) => a.linea === l))
-                      .map((l) => (
-                        <optgroup label={LINEE[l].nome}>
-                          {articoli
-                            .filter((a) => a.linea === l)
-                            .map((a) => (
-                              <option value={a.id}>
-                                {a.nome} — {a.stato.toLowerCase()}
-                              </option>
-                            ))}
-                        </optgroup>
+            <div class="selettore" data-scelta>
+              <div class="barra" role="search" aria-label="Cerca negli articoli del catalogo">
+                <div class="barra__cerca">
+                  <label for="scelta-cerca" class="visualmente-nascosto">Cerca per nome o modello</label>
+                  <Icona nome="cerca" class="icona barra__lente" />
+                  <input
+                    id="scelta-cerca"
+                    type="search"
+                    placeholder="Es. VK150 o TM31"
+                    autocomplete="off"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    aria-controls="scelta-elenco"
+                    data-scelta-cerca
+                  />
+                  <button type="button" class="barra__pulisci" data-scelta-pulisci hidden aria-label="Cancella la ricerca">
+                    <Icona nome="chiudi" />
+                  </button>
+                </div>
+                <div class="barra__campo">
+                  <label for="scelta-linea" class="barra__etichetta">Linea</label>
+                  <select id="scelta-linea" data-scelta-linea data-tendina>
+                    <option value="">Tutte</option>
+                    {
+                      lineeConArticoli.map((l) => (
+                        <option value={l} data-nota={String(voci.filter((v) => v.linea === l).length)}>
+                          {LINEE[l].nome}
+                        </option>
                       ))
+                    }
+                  </select>
+                </div>
+                <fieldset class="segmentato">
+                  <legend class="visualmente-nascosto">Stato</legend>
+                  <span class="segmentato__cursore" aria-hidden="true"></span>
+                  <label><input type="radio" name="scelta-stato" value="" checked data-scelta-stato /><span>Tutti</span></label>
+                  {
+                    (Object.keys(STATI) as Array<keyof typeof STATI>).map((s) => (
+                      <label>
+                        <input type="radio" name="scelta-stato" value={s} data-scelta-stato />
+                        <span>{STATI[s]}</span>
+                      </label>
+                    ))
                   }
-                </select>
+                </fieldset>
               </div>
-              <button type="button" class="btn btn--contorno" data-aggiungi-articolo><Icona nome="piu" /> Aggiungi</button>
+              <div class="filtri__stato">
+                <p class="filtri__conteggio" aria-live="polite" aria-atomic="true" data-scelta-conteggio>{voci.length} articoli</p>
+                <button type="button" class="azzera" data-scelta-azzera hidden>Azzera filtri</button>
+              </div>
+              <div class="selettore__cornice">
+                <ul role="list" id="scelta-elenco" class="selettore__elenco" aria-label="Articoli del catalogo" data-scelta-elenco>
+                  {
+                    voci.map((v) => (
+                      <li class="selettore__voce" data-linea={v.linea} data-stato={v.statoId} data-id={v.id} data-cerca={v.cerca}>
+                        {v.img ? (
+                          <img class="selettore__img" src={v.img} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                        ) : (
+                          <span class="selettore__img selettore__img--vuota" aria-hidden="true">
+                            <Icona nome="scatola" />
+                          </span>
+                        )}
+                        <span class="selettore__info">
+                          <span class="selettore__nome">{v.nome}</span>
+                          <span class="selettore__meta">
+                            {v.lineaNome} · {v.stato}
+                            {v.prezzoBreve && <> · {v.prezzoBreve}</>}
+                            <span class="selettore__nel" data-nel-preventivo hidden></span>
+                          </span>
+                        </span>
+                        <button type="button" class="btn btn--contorno selettore__aggiungi" data-aggiungi-id={v.id} aria-label={`Aggiungi ${v.nome}`}>
+                          <Icona nome="piu" /> <span class="selettore__aggiungi-testo">Aggiungi</span>
+                        </button>
+                      </li>
+                    ))
+                  }
+                </ul>
+                <button type="button" class="selettore__su" data-scelta-su hidden aria-label="Torna all’inizio dell’elenco">
+                  <Icona nome="freccia" />
+                </button>
+              </div>
+              <p class="selettore__vuoto" data-scelta-vuoto hidden>
+                Nessun articolo trovato. Prova un altro modello, cambia linea o descrivilo qui sotto in “Non è in elenco?”.
+              </p>
             </div>
             <a class="link-freccia" href="/catalogo/">Sfoglia il catalogo con le foto <Icona nome="freccia" /></a>
           </div>
@@ -822,16 +896,188 @@ const linee = Object.keys(LINEE) as Array<keyof typeof LINEE>;
   .aggiungi__titolo {
     font-size: var(--t-l);
   }
-  .aggiungi__riga,
+
+  /* Selettore articoli: stessi controlli del catalogo (filtri.css) + elenco con foto */
+  .selettore {
+    display: grid;
+    gap: var(--s-2);
+  }
+  /* Nella colonna del modulo: ricerca a tutta larghezza, sotto Linea e Stato divisi a metà */
+  .selettore .barra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .selettore .barra > * {
+    min-width: 0;
+  }
+  .selettore .segmentato {
+    display: grid;
+    width: 100%;
+  }
+  @media (min-width: 40rem) {
+    .selettore .barra {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .selettore .barra__cerca {
+      grid-column: 1 / -1;
+    }
+  }
+  .selettore .filtri__stato {
+    min-height: 1.75rem;
+  }
+  .selettore__cornice {
+    position: relative;
+  }
+  .selettore__elenco {
+    max-height: min(28rem, 62vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--grigio-300) transparent;
+    background: var(--bianco);
+    border: 1px solid var(--grigio-200);
+    border-radius: 0.625rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .selettore__elenco {
+      scroll-behavior: auto;
+    }
+  }
+  .selettore__voce {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 0.6rem 0.75rem 0.6rem 0.6rem;
+    border-bottom: 1px solid var(--grigio-100);
+    transition: background-color var(--durata-breve) ease;
+  }
+  .selettore__voce:last-child {
+    border-bottom: 0;
+  }
+  .selettore__voce[hidden] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .selettore__voce:hover {
+      background: var(--bianco-caldo);
+    }
+  }
+  .selettore__voce.nel-preventivo {
+    background: var(--arancio-tenue);
+  }
+  .selettore__img {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+    background: var(--bianco);
+    border-radius: 0.4rem;
+  }
+  .selettore__img--vuota {
+    display: grid;
+    place-items: center;
+    background: var(--carta);
+    color: var(--arancio-scuro);
+  }
+  .selettore__info {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .selettore__nome {
+    font-weight: 650;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .selettore__meta {
+    font-size: var(--t-xs);
+    color: var(--grigio-500);
+  }
+  .selettore__nel {
+    font-weight: 650;
+    color: var(--arancio-scuro);
+  }
+  .selettore__nel::before {
+    content: ' · ';
+    font-weight: 400;
+    color: var(--grigio-500);
+  }
+  .selettore__aggiungi {
+    min-height: 2.5rem;
+    padding-inline: 0.85rem;
+    white-space: nowrap;
+  }
+  .selettore__aggiungi.aggiunto {
+    color: var(--bianco);
+    background: var(--grafite);
+    border-color: var(--grafite);
+  }
+  @media (max-width: 30rem) {
+    .selettore__aggiungi-testo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .selettore__aggiungi {
+      width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0;
+      justify-content: center;
+    }
+  }
+  .selettore__su {
+    position: absolute;
+    left: 50%;
+    bottom: 0.75rem;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--grigio-200);
+    border-radius: 0.625rem;
+    background: var(--bianco);
+    color: var(--grafite);
+    box-shadow: 0 1px 2px rgb(28 27 32 / 0.08), 0 4px 12px -4px rgb(28 27 32 / 0.2);
+    cursor: pointer;
+    transition:
+      border-color var(--durata-breve) ease,
+      transform var(--durata-breve) var(--curva);
+  }
+  .selettore__su:hover {
+    border-color: var(--grafite);
+  }
+  .selettore__su:active {
+    transform: scale(0.95);
+  }
+  .selettore__su :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    transform: rotate(-90deg);
+  }
+  .selettore__su:focus-visible {
+    outline: 3px solid var(--arancio);
+    outline-offset: 2px;
+  }
+  .selettore__vuoto {
+    padding: var(--s-4);
+    font-size: var(--t-s);
+    color: var(--grigio-700);
+    background: var(--bianco);
+    border: 1px dashed var(--grigio-300);
+    border-radius: 0.625rem;
+  }
   .fuori-griglia {
     display: grid;
     gap: var(--s-3);
     align-items: end;
   }
   @media (min-width: 40rem) {
-    .aggiungi__riga {
-      grid-template-columns: 1fr auto;
-    }
     .fuori-griglia {
       grid-template-columns: 11rem 1fr auto;
     }

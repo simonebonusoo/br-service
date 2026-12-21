@@ -76,7 +76,6 @@ const righeOrari = [
     <div class="piede__basso">
       <p>© {anno} BR Service · P. IVA {NEGOZIO.partitaIva.valore}</p>
       <p><a href="/privacy/">Privacy</a></p>
-      <p class="piede__marchi">Folletto, Bimby e Vorwerk sono marchi dei rispettivi titolari, citati per indicare i prodotti trattati.</p>
       <p class="piede__credito">Powered by <a href="https://bnsstudio.it" target="_blank" rel="noopener">BnsStudio</a></p>
     </div>
   </div>
@@ -204,9 +203,12 @@ const righeOrari = [
     color: var(--arancio);
     background-size: 100% 1px;
   }
+  /* © a sinistra, Privacy a destra; il credito centrato sotto */
   .piede__basso {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--s-2) var(--s-5);
     padding-top: var(--s-5);
     border-top: 1px solid var(--grafite-3);
@@ -216,26 +218,15 @@ const righeOrari = [
   .piede__basso a {
     color: var(--bianco-caldo);
   }
-  .piede__marchi {
-    flex-basis: 100%;
-  }
   .piede__credito {
     flex-basis: 100%;
     color: var(--grigio-300);
+    text-align: center;
   }
   .piede__credito a {
     font-weight: 650;
     text-decoration-color: var(--arancio);
     text-underline-offset: 3px;
-  }
-  @media (min-width: 64rem) {
-    .piede__marchi {
-      flex-basis: auto;
-      margin-left: auto;
-    }
-    .piede__credito {
-      text-align: right;
-    }
   }
   .piede__fascia {
     white-space: nowrap;
@@ -289,8 +280,7 @@ const righeOrari = [
       column-gap: 1rem;
     }
     .piede__basso {
-      flex-direction: column;
-      gap: var(--s-3);
+      gap: var(--s-1) var(--s-4);
     }
     .piede__basso a {
       display: inline-flex;

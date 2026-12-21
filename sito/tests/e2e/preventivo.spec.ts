@@ -11,6 +11,55 @@ const PNG = Buffer.from(
 );
 
 test.describe('Preventivo · acquisto', () => {
+  test('selettore articoli: ricerca, linea, stato, azzera e già nel preventivo', async ({ page }) => {
+    const c = sorvegliaConsole(page);
+    await page.goto('/preventivo/?percorso=acquisto');
+    await expect(page.locator('#t-articoli')).toBeVisible();
+    const visibili = page.locator('[data-scelta-elenco] .selettore__voce:visible');
+    const conteggio = page.locator('[data-scelta-conteggio]');
+
+    // Linea con la stessa tendina del catalogo
+    await scegli(page, 'scelta-linea', { valore: 'consumabili' });
+    const nConsumabili = await visibili.count();
+    expect(nConsumabili).toBeGreaterThan(0);
+    await expect(conteggio).toHaveText(`${nConsumabili} articoli`);
+    await expect(page.locator('[data-scelta-azzera]')).toBeVisible();
+
+    // Ricerca senza spazi né trattini dentro la linea scelta; Invio non invia nulla
+    await page.locator('[data-scelta-cerca]').fill('vk 150');
+    await page.locator('[data-scelta-cerca]').press('Enter');
+    await expect(page.locator('#t-articoli')).toBeVisible();
+    const n = await visibili.count();
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(nConsumabili);
+
+    // Nessun risultato: messaggio che rimanda alla richiesta fuori elenco
+    await page.locator('[data-scelta-cerca]').fill('zzzz');
+    await expect(page.locator('[data-scelta-vuoto]')).toBeVisible();
+
+    // Azzera filtri riporta tutto
+    await page.locator('[data-scelta-azzera]').click();
+    await expect(page.locator('[data-scelta-cerca]')).toHaveValue('');
+    await expect(page.locator('#scelta-linea')).toHaveValue('');
+    await expect(page.locator('[data-scelta-azzera]')).toBeHidden();
+
+    // Stato rigenerato: solo apparecchi rigenerati
+    await page.locator('.selettore .segmentato label', { hasText: 'Rigenerato' }).click();
+    await expect(visibili.first()).toBeVisible();
+    expect(await page.locator('[data-scelta-elenco] .selettore__voce:visible[data-stato="nuovo"]').count()).toBe(0);
+    await page.locator('.selettore .segmentato label', { hasText: 'Tutti' }).click();
+
+    // Ricerca per modello Bimby, aggiunta con un tocco e segno "nel preventivo"
+    await page.locator('[data-scelta-cerca]').fill('TM31');
+    const prima = visibili.first();
+    await prima.locator('[data-aggiungi-id]').click();
+    await prima.locator('[data-aggiungi-id]').click();
+    await expect(page.locator('[data-righe] .riga')).toHaveCount(1);
+    await expect(prima).toHaveClass(/nel-preventivo/);
+    await expect(prima.locator('[data-nel-preventivo]')).toHaveText('Nel preventivo: 2');
+    c.verifica();
+  });
+
   test('più articoli, fuori elenco, quantità, rimozione e totale da valutare', async ({ page }) => {
     const c = sorvegliaConsole(page);
     await page.goto('/preventivo/');
@@ -23,10 +72,8 @@ test.describe('Preventivo · acquisto', () => {
     await avanti(page);
     await expect(page.locator('#e-articoli')).toContainText('Aggiungi almeno un articolo');
 
-    await scegli(page, 'nuovo-articolo', { valore: 'folletto-vk150' });
-    await page.locator('[data-aggiungi-articolo]').click();
-    await scegli(page, 'nuovo-articolo', { valore: 'folletto-vk140' });
-    await page.locator('[data-aggiungi-articolo]').click();
+    await page.locator('[data-aggiungi-id="folletto-vk150"]').click();
+    await page.locator('[data-aggiungi-id="folletto-vk140"]').click();
     await expect(page.locator('[data-righe] .riga')).toHaveCount(2);
 
     await page.getByRole('button', { name: /Aumenta quantità di Folletto VK140/ }).click();
@@ -53,8 +100,7 @@ test.describe('Preventivo · acquisto', () => {
     await expect(page.locator('[data-totale-valore]')).toHaveText('—');
 
     // Di nuovo un articolo e passaggio all'invio
-    await scegli(page, 'nuovo-articolo', { valore: 'bimby-tm5' });
-    await page.locator('[data-aggiungi-articolo]').click();
+    await page.locator('[data-aggiungi-id="bimby-tm5"]').click();
     await page.locator('#note').fill('Ritiro sabato mattina');
     await avanti(page);
     await expect(page.locator('#t-invio')).toBeVisible();
@@ -180,8 +226,7 @@ test.describe('Preventivo · WhatsApp attivo', () => {
     await page.goto('/preventivo/');
     await page.locator('label.grande', { hasText: 'Acquisto' }).click();
     await page.locator('[data-avanti]').click({ timeout: 1500 }).catch(() => {});
-    await scegli(page, 'nuovo-articolo', { valore: 'folletto-vk140' });
-    await page.locator('[data-aggiungi-articolo]').click();
+    await page.locator('[data-aggiungi-id="folletto-vk140"]').click();
     await avanti(page);
     await expect(page.locator('[data-whatsapp]')).not.toHaveAttribute('aria-disabled', 'true');
     await page.locator('[data-whatsapp]').click();
