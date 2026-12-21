@@ -34,3 +34,23 @@ describe('statoApertura (Europe/Rome)', () => {
     expect(s.testo).toBe('Chiuso ora · riapre domani alle 08:30');
   });
 });
+
+describe('feste 2026/27 del negozio', () => {
+  const E = NEGOZIO.orari.eccezioni;
+  it('il 24 dicembre è aperto la mattina e chiuso il pomeriggio, poi riapre lunedì 28', () => {
+    expect(statoApertura(new Date('2026-12-24T09:00:00Z'), S, E).aperto).toBe(true); // 10:00 a Roma
+    const pomeriggio = statoApertura(new Date('2026-12-24T16:00:00Z'), S, E); // 17:00 a Roma
+    expect(pomeriggio.aperto).toBe(false);
+    expect(pomeriggio.testo).toBe('Chiuso ora · riapre lunedì alle 08:30');
+    expect(pomeriggio.eccezione).toContain('solo la mattina');
+  });
+  it('Santo Stefano (sabato) è chiuso', () => {
+    expect(statoApertura(new Date('2026-12-26T09:00:00Z'), S, E).aperto).toBe(false);
+  });
+  it('il 31 dicembre pomeriggio rimanda a lunedì 4 gennaio', () => {
+    expect(statoApertura(new Date('2026-12-31T15:00:00Z'), S, E).testo).toBe('Chiuso ora · riapre lunedì alle 08:30');
+  });
+  it('il 2 gennaio (sabato) è chiuso', () => {
+    expect(statoApertura(new Date('2027-01-02T09:00:00Z'), S, E).aperto).toBe(false);
+  });
+});

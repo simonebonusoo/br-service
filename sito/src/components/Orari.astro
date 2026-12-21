@@ -2,6 +2,16 @@
 import { NEGOZIO, GIORNI } from '../data/negozio';
 import { etichettaFasce } from '../lib/orari';
 
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+/** Chiusure e orari ridotti, in ordine di data. Quelli passati li nasconde lo script comune. */
+const festivi = [...NEGOZIO.orari.eccezioni]
+  .sort((a, b) => a.data.localeCompare(b.data))
+  .map((e) => {
+    const d = new Date(`${e.data}T12:00:00Z`);
+    const giorno = GIORNI[d.getUTCDay() === 0 ? 7 : d.getUTCDay()];
+    return { data: e.data, giorno: `${giorno} ${d.getUTCDate()} ${MESI[d.getUTCMonth()]}`, orario: etichettaFasce(e.fasce) };
+  });
+
 interface Props {
   scuro?: boolean;
   compatto?: boolean;
@@ -31,6 +41,21 @@ const giorni = [1, 2, 3, 4, 5, 6, 7];
       }
     </tbody>
   </table>
+  {
+    festivi.length > 0 && (
+      <div class="orari__feste" data-festivi>
+        <p class="orari__feste-titolo">Orari delle feste</p>
+        <ul role="list">
+          {festivi.map((f) => (
+            <li data-data={f.data}>
+              <span>{f.giorno}</span>
+              <span>{f.orario}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
   <p class="orari__nota" data-apertura-eccezione>
     Valgono gli orari ordinari: festività e chiusure straordinarie possono variare.
   </p>
@@ -86,6 +111,41 @@ const giorni = [1, 2, 3, 4, 5, 6, 7];
   }
   .orari__stato[data-stato='aperto'] {
     color: var(--verde-ok);
+  }
+  .orari__feste {
+    width: 100%;
+    font-size: var(--t-s);
+    font-variant-numeric: tabular-nums;
+  }
+  .orari__feste-titolo {
+    font-weight: 650;
+    color: var(--grafite);
+    margin-bottom: var(--s-2, 0.5rem);
+  }
+  .orari__feste ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .orari__feste li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--grigio-200);
+  }
+  .orari__feste li > :last-child {
+    color: var(--grigio-700);
+    text-align: right;
+  }
+  .orari--scuro .orari__feste-titolo {
+    color: var(--bianco-caldo);
+  }
+  .orari--scuro .orari__feste li {
+    border-color: var(--grafite-3);
+  }
+  .orari--scuro .orari__feste li > :last-child {
+    color: var(--grigio-300);
   }
   .orari__nota {
     font-size: var(--t-xs);

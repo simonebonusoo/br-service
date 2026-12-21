@@ -95,6 +95,22 @@ test.describe('Rotte, metadati e immagini', () => {
     expect(r.headers()['content-type']).toContain('image/png');
   });
 
+  test('orari delle feste: date future visibili, passate nascoste', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-26T10:00:00+01:00'));
+    await page.goto('/contatti/');
+    const box = page.locator('main [data-festivi]');
+    await expect(box).toBeVisible();
+    await expect(box.locator('li[data-data="2026-12-24"]')).toBeHidden();
+    await expect(box.locator('li[data-data="2026-12-27"]')).toBeVisible();
+    await expect(box.locator('li[data-data="2026-12-31"]')).toContainText('08:30–12:45');
+    await expect(box.locator('li[data-data="2027-01-01"]')).toContainText('Chiuso');
+    await expect(page.locator('main [data-apertura-eccezione]')).toContainText('Santo Stefano');
+
+    await page.clock.setFixedTime(new Date('2027-01-05T10:00:00+01:00'));
+    await page.reload();
+    await expect(box).toBeHidden();
+  });
+
   test('sitemap e robots', async ({ request }) => {
     const s = await (await request.get('/sitemap.xml')).text();
     for (const r of ROTTE) expect(s).toContain(`https://www.brservicenardo.it${r}</loc>`);

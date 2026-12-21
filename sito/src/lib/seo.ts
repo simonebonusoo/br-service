@@ -57,6 +57,18 @@ export function datiNegozio(): Record<string, unknown> {
     dati.openingHoursSpecification = Object.entries(n.orari.settimana).flatMap(([g, fasce]) =>
       fasce.map((f) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: GIORNI_SCHEMA[Number(g)], opens: f.da, closes: f.a })),
     );
+    // Orari festivi (forma indicata da Google): giorno chiuso = 00:00–00:00 con validFrom/validThrough.
+    const speciali = n.orari.eccezioni.flatMap((e) =>
+      (e.fasce.length ? e.fasce : [{ da: '00:00', a: '00:00' }]).map((f) => ({
+        '@type': 'OpeningHoursSpecification',
+        opens: f.da,
+        closes: f.a,
+        validFrom: e.data,
+        validThrough: e.data,
+      })),
+    );
+    // Nello stesso elenco degli orari ordinari, come negli esempi di Google per le attività locali.
+    dati.openingHoursSpecification = [...(dati.openingHoursSpecification as unknown[]), ...speciali];
   }
   // Recapiti inclusi solo quando confermati dal titolare. Un solo telefono principale
   // (come vuole schema.org); il cellulare va nei punti di contatto.
