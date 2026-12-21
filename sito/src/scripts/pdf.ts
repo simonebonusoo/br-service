@@ -33,6 +33,8 @@ const CARTA: [number, number, number] = [248, 246, 242];
 const t = (s: string) =>
   s
     .replace(/[\u00a0\u202f]/g, ' ')
+    // trattini tipografici (es. il trattino non divisibile di “VK130‑131”) → trattino normale
+    .replace(/[\u2010\u2011\u2212]/g, '-')
     .replace(/[^\u0000-\u00ff\u20ac\u2018\u2019\u201c\u201d\u2013\u2014\u2026\u2022]/g, '');
 
 async function caricaLogo(): Promise<{ dati: string; l: number; a: number } | null> {
@@ -64,7 +66,7 @@ function nomeFile(percorso: DatiPdf['percorso']): string {
 
 export async function scaricaPdf({ percorso, nome, riepilogo, negozio }: DatiPdf): Promise<void> {
   const [{ jsPDF }, logo] = await Promise.all([import('jspdf'), caricaLogo()]);
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
   const M = 18;
@@ -109,7 +111,7 @@ export async function scaricaPdf({ percorso, nome, riepilogo, negozio }: DatiPdf
   y = 16;
   if (logo) {
     const h = 12;
-    doc.addImage(logo.dati, 'PNG', M, y - 4, (logo.l / logo.a) * h, h);
+    doc.addImage(logo.dati, 'PNG', M, y - 4, (logo.l / logo.a) * h, h, 'logo', 'FAST');
   } else {
     font('bold', 18);
     doc.text('BR Service', M, y + 4);
@@ -134,26 +136,41 @@ export async function scaricaPdf({ percorso, nome, riepilogo, negozio }: DatiPdf
   const righe = riepilogo.calcolo.righe;
   if (righe.length) {
     spazio(16);
-    const xQ = M + larghezza * 0.6;
-    const xP = M + larghezza * 0.78;
+    // Colonne a larghezza fissa: ogni cella va a capo dentro la sua colonna, mai sopra la vicina.
+    const PAD = 3;
+    const SPAZIO_COL = 4;
+    const lSub = 34;
+    const lPrezzo = 36;
+    const lQta = 12;
+    const xSubDx = W - M - PAD;
+    const xPrezzoDx = xSubDx - lSub - SPAZIO_COL;
+    const xQtaCentro = xPrezzoDx - lPrezzo - SPAZIO_COL - lQta / 2;
+    const xDesc = M + PAD;
+    const lDesc = xQtaCentro - lQta / 2 - SPAZIO_COL - xDesc;
+    const INTERLINEA = 4.6;
+
     doc.setFillColor(...CARTA);
     doc.rect(M, y - 5, larghezza, 8, 'F');
     font('bold', 8.5, GRIGIO);
-    doc.text(percorso === 'acquisto' ? 'ARTICOLO' : 'INTERVENTO', M + 3, y);
-    doc.text('QTÀ', xQ, y);
-    doc.text('PREZZO', xP, y);
-    doc.text('SUBTOTALE', W - M - 3, y, { align: 'right' });
+    doc.text(percorso === 'acquisto' ? 'ARTICOLO' : 'INTERVENTO', xDesc, y);
+    doc.text('QTÀ', xQtaCentro, y, { align: 'center' });
+    doc.text('PREZZO', xPrezzoDx, y, { align: 'right' });
+    doc.text('SUBTOTALE', xSubDx, y, { align: 'right' });
     y += 8;
     righe.forEach((r) => {
       font('normal', 10);
-      const desc = doc.splitTextToSize(t(r.descrizione), xQ - M - 8) as string[];
-      const h = desc.length * 4.6 + 4;
-      spazio(h);
-      doc.text(desc, M + 3, y);
-      doc.text(String(r.quantita), xQ, y);
-      doc.text(t(r.inclusa ? 'incluso' : etichettaPrezzo(r.prezzo)), xP, y);
+      const desc = doc.splitTextToSize(t(r.descrizione), lDesc) as string[];
+      const prezzo = doc.splitTextToSize(t(r.inclusa ? 'incluso' : etichettaPrezzo(r.prezzo)), lPrezzo) as string[];
       font('bold', 10);
-      doc.text(t(r.inclusa ? '—' : etichettaSubtotale(r.subtotale)), W - M - 3, y, { align: 'right' });
+      const sub = doc.splitTextToSize(t(r.inclusa ? '—' : etichettaSubtotale(r.subtotale)), lSub) as string[];
+      const h = Math.max(desc.length, prezzo.length, sub.length) * INTERLINEA + 4;
+      spazio(h);
+      font('normal', 10);
+      doc.text(desc, xDesc, y, { lineHeightFactor: 1.15 });
+      doc.text(String(r.quantita), xQtaCentro, y, { align: 'center' });
+      doc.text(prezzo, xPrezzoDx, y, { align: 'right', lineHeightFactor: 1.15 });
+      font('bold', 10);
+      doc.text(sub, xSubDx, y, { align: 'right', lineHeightFactor: 1.15 });
       y += h;
       doc.setDrawColor(...LINEA);
       doc.line(M, y - 3, W - M, y - 3);
