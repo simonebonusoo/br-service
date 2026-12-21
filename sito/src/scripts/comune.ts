@@ -71,17 +71,8 @@ const ORARI = JSON.parse(document.getElementById('dati-orari')?.textContent ?? '
 } | null;
 function aggiornaApertura() {
   const adesso = new Date();
-  const { giorno, dataIso } = oraRoma(adesso);
+  const { giorno } = oraRoma(adesso);
   document.querySelectorAll(`[data-giorno="${giorno}"]`).forEach((r) => r.classList.add('oggi'));
-  // Orari delle feste: nasconde le date passate e il riquadro quando non ne resta nessuna.
-  document.querySelectorAll<HTMLElement>('[data-festivi]').forEach((box) => {
-    let visibili = 0;
-    box.querySelectorAll<HTMLElement>('[data-data]').forEach((li) => {
-      li.hidden = (li.dataset.data ?? '') < dataIso;
-      if (!li.hidden) visibili++;
-    });
-    box.hidden = visibili === 0;
-  });
   if (!ORARI?.mostra) return;
   const s = statoApertura(adesso, ORARI.settimana, ORARI.eccezioni);
   document.querySelectorAll<HTMLElement>('[data-apertura-stato]').forEach((el) => {

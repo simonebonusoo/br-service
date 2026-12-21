@@ -97,16 +97,7 @@ export const NEGOZIO = {
       7: [],
     } as Record<number, Fascia[]>,
     /** Chiusure straordinarie o festività note. Aggiungi qui le date comunicate dal negozio. */
-    eccezioni: [
-      // Feste 2026/27 comunicate dal titolare il 21/12/2026 (“mezza giornata” = solo mattina).
-      { data: '2026-12-24', fasce: [{ da: '08:30', a: '12:45' }], nota: 'Vigilia di Natale: aperto solo la mattina, 8:30–12:45.' },
-      { data: '2026-12-25', fasce: [], nota: 'Natale: negozio chiuso.' },
-      { data: '2026-12-26', fasce: [], nota: 'Santo Stefano: negozio chiuso.' },
-      { data: '2026-12-27', fasce: [], nota: 'Domenica 27 dicembre: negozio chiuso.' },
-      { data: '2026-12-31', fasce: [{ da: '08:30', a: '12:45' }], nota: '31 dicembre: aperto solo la mattina, 8:30–12:45.' },
-      { data: '2027-01-01', fasce: [], nota: 'Capodanno: negozio chiuso.' },
-      { data: '2027-01-02', fasce: [], nota: 'Sabato 2 gennaio: negozio chiuso.' },
-    ] as Eccezione[],
+    eccezioni: [] as Eccezione[],
     /** Mostra l’indicazione “Aperto ora / Chiuso” calcolata sull’ora di Roma. */
     mostraStatoApertura: true,
     verifica: 'confermato' as Verifica,

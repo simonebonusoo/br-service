@@ -39,28 +39,9 @@ describe('datiNegozio', () => {
   });
 
   it('riporta gli orari della settimana, domenica esclusa', () => {
-    const ordinari = d.openingHoursSpecification.filter((o: any) => o.dayOfWeek);
-    const giorni = new Set(ordinari.map((o: any) => o.dayOfWeek));
+    const giorni = new Set(d.openingHoursSpecification.map((o: any) => o.dayOfWeek));
     expect(giorni.has('Sunday')).toBe(false);
     expect(giorni.size).toBe(6);
-  });
-});
-
-describe('orari festivi nei dati strutturati', () => {
-  const d = datiNegozio() as Record<string, any>;
-  const speciali = d.openingHoursSpecification.filter((o: any) => o.validFrom);
-
-  it('ogni eccezione del negozio è dichiarata, con validFrom = validThrough', () => {
-    const date = new Set(speciali.map((o: any) => o.validFrom));
-    expect([...date].sort()).toEqual(NEGOZIO.orari.eccezioni.map((e) => e.data).sort());
-    for (const o of speciali) expect(o.validThrough).toBe(o.validFrom);
-  });
-
-  it('chiuso = 00:00–00:00, mezza giornata = solo mattina', () => {
-    expect(speciali.find((o: any) => o.validFrom === '2026-12-25')).toMatchObject({ opens: '00:00', closes: '00:00' });
-    expect(speciali.filter((o: any) => o.validFrom === '2026-12-24')).toEqual([
-      expect.objectContaining({ opens: '08:30', closes: '12:45' }),
-    ]);
   });
 });
 
