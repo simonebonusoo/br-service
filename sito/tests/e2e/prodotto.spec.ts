@@ -39,7 +39,7 @@ test.describe('Scheda prodotto', () => {
     await expect(page.locator('.acquisto__prezzo')).toHaveText('540 €');
     await page.goto('/catalogo/bimby-tm7/');
     await expect(page.locator('.acquisto__prezzo')).toHaveText('1.200 €');
-    await expect(page.getByRole('img', { name: /TM7 in arrivo/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /Bimby TM7 nero/ }).first()).toBeVisible();
   });
 
   test('prezzo assente: mai 0 €, sempre «su richiesta»', async ({ page }) => {

@@ -10,6 +10,8 @@ import vk200 from '../assets/prodotti/vk200.png';
 import vk220s from '../assets/prodotti/vk220s.png';
 import tm31 from '../assets/prodotti/tm31.png';
 import tm5 from '../assets/prodotti/tm5.png';
+import tm6 from '../assets/prodotti/tm6.webp';
+import tm7 from '../assets/prodotti/tm7.png';
 import fp140 from '../assets/foto/sacchetti-fp140-150.jpg';
 
 /** Articoli senza voce qui mostrano il segnaposto “Foto in arrivo”. */
@@ -27,6 +29,8 @@ export const IMMAGINI_PRODOTTI: Record<string, { src: ImageMetadata; alt: string
   'folletto-vk220s': { src: vk220s, alt: 'Folletto VK220S bianco con base a rulli', scontornata: true },
   'bimby-tm31': { src: tm31, alt: 'Bimby TM31 con boccale in acciaio e display a tasti', scontornata: true },
   'bimby-tm5': { src: tm5, alt: 'Bimby TM5 con display a sfioramento', scontornata: true },
+  'bimby-tm6': { src: tm6, alt: 'Bimby TM6 bianco con boccale in acciaio, Varoma e display a sfioramento', scontornata: true },
+  'bimby-tm7': { src: tm7, alt: 'Bimby TM7 nero con boccale scuro e grande display a sfioramento', scontornata: true },
   'sacchetti-fp140-150': {
     src: fp140,
     alt: 'Confezioni di sacchetti Vorwerk FP140/150 impilate sugli scaffali del negozio',

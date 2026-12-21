@@ -293,7 +293,7 @@ export const PRODOTTI: Prodotto[] = [
     incluso: INCLUSO_RIGENERATO,
     correlati: ['bimby-tm7', 'bimby-tm5'],
     quantitaMassima: 3,
-    fotoFonte: FOTO_IN_ARRIVO,
+    fotoFonte: 'Foto fornita dal titolare il 21/12/2026',
     pubblicato: true,
   },
   {
@@ -314,7 +314,7 @@ export const PRODOTTI: Prodotto[] = [
     incluso: INCLUSO_RIGENERATO,
     correlati: ['bimby-tm6', 'bimby-tm5'],
     quantitaMassima: 3,
-    fotoFonte: FOTO_IN_ARRIVO,
+    fotoFonte: 'Foto fornita dal titolare il 21/12/2026',
     pubblicato: true,
   },
   {
