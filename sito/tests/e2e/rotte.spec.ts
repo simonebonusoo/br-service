@@ -91,8 +91,8 @@ test.describe('Rotte, metadati e immagini', () => {
     expect(senza.itemCondition).toBe('https://schema.org/RefurbishedCondition');
     const fisso = await prodotto('/catalogo/folletto-vk121/');
     expect(fisso.offers).toMatchObject({ '@type': 'Offer', price: '195.00', priceCurrency: 'EUR' });
-    const intervallo = await prodotto('/catalogo/folletto-vk150-nuovo/');
-    expect(intervallo.offers).toMatchObject({ '@type': 'AggregateOffer', lowPrice: '680.00', highPrice: '730.00' });
-    expect(intervallo.itemCondition).toBe('https://schema.org/NewCondition');
+    const nuovo = await prodotto('/catalogo/folletto-vk150-nuovo/');
+    expect(nuovo.offers).toMatchObject({ '@type': 'Offer', price: '730.00', priceCurrency: 'EUR' });
+    expect(nuovo.itemCondition).toBe('https://schema.org/NewCondition');
   });
 });

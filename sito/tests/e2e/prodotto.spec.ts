@@ -34,9 +34,9 @@ test.describe('Scheda prodotto', () => {
     await expect(page.locator('[data-zoom]')).toBeHidden();
   });
 
-  test('prezzi del listino: intervallo e prezzo fisso', async ({ page }) => {
+  test('prezzi del listino: prezzo fisso', async ({ page }) => {
     await page.goto('/catalogo/folletto-vk150/');
-    await expect(page.locator('.acquisto__prezzo')).toHaveText('490–540 €');
+    await expect(page.locator('.acquisto__prezzo')).toHaveText('540 €');
     await page.goto('/catalogo/bimby-tm7/');
     await expect(page.locator('.acquisto__prezzo')).toHaveText('1.200 €');
     await expect(page.getByRole('img', { name: /TM7 in arrivo/ })).toBeVisible();

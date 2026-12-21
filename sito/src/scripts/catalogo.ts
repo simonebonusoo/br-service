@@ -289,3 +289,15 @@ if (form && griglia) {
     /* ignora */
   }
 }
+
+// Ombra sotto la testata ferma del catalogo quando i prodotti le scorrono sotto.
+const testa = document.querySelector<HTMLElement>('[data-testa-catalogo]');
+if (testa) {
+  const aggiorna = () => {
+    const altezzaHeader = parseFloat(getComputedStyle(testa).top) || 0;
+    testa.classList.toggle('ferma', getComputedStyle(testa).position === 'sticky' && testa.getBoundingClientRect().top <= altezzaHeader + 0.5 && scrollY > 0);
+  };
+  addEventListener('scroll', aggiorna, { passive: true });
+  addEventListener('resize', aggiorna);
+  aggiorna();
+}

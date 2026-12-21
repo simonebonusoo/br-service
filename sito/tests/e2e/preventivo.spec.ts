@@ -38,8 +38,8 @@ test.describe('Preventivo · acquisto', () => {
     await page.locator('[data-aggiungi-fuori]').click();
     await expect(page.locator('[data-righe] .riga')).toHaveCount(3);
 
-    // Prezzi del listino sommati (VK150 490–540 + 3 × VK140 490–540); la richiesta fuori elenco resta da valutare
-    await expect(page.locator('[data-totale-valore]')).toHaveText('1.960,00 € – 2.160,00 €');
+    // Prezzi del listino sommati (VK150 540 + 3 × VK140 540); la richiesta fuori elenco resta da valutare
+    await expect(page.locator('[data-totale-valore]')).toHaveText('2.160,00 €');
     await expect(page.locator('[data-totale-etichetta]')).toHaveText('Subtotale noto');
     const sommario = await page.locator('[data-sommario]').innerText();
     expect(sommario).not.toMatch(/(^|\s)0(,00)?\s?€/);

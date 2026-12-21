@@ -8,7 +8,7 @@
  *   poi imposta verifica: 'approvato', la fonte e la data. Senza 'approvato' il sito mostra
  *   “Prezzo su richiesta” e non somma l’importo.
  *
- * Stato al 19/12/2026: prezzi degli apparecchi comunicati dal titolare (listino del 19/12/2026).
+ * Stato al 21/12/2026: prezzi degli apparecchi comunicati dal titolare (listino del 21/12/2026).
  * VK200 e gli interventi di riparazione non hanno ancora un prezzo: restano “da valutare”.
  */
 import type { VoceListino } from '../lib/prezzi';
@@ -23,7 +23,7 @@ const NESSUN_PREZZO = {
 const LISTINO_TITOLARE = {
   verifica: 'approvato',
   fonte: 'Listino comunicato dal titolare',
-  data: '2026-12-19',
+  data: '2026-12-21',
 } as const;
 
 /** Prezzo fisso in euro interi → voce approvata. */
@@ -35,15 +35,15 @@ const daA = (min: number, max: number) =>
 const VOCI: Array<[string, string, Omit<VoceListino, 'id' | 'nome'>]> = [
   // Folletto nuovi
   ['folletto-vk220s-nuovo', 'Folletto VK220S nuovo', euro(790)],
-  ['folletto-vk150-nuovo', 'Folletto VK150 nuovo', daA(680, 730)],
-  ['folletto-vk140-nuovo', 'Folletto VK140 nuovo', daA(680, 730)],
+  ['folletto-vk150-nuovo', 'Folletto VK150 nuovo', euro(730)],
+  ['folletto-vk140-nuovo', 'Folletto VK140 nuovo', euro(730)],
   // Folletto rigenerati
-  ['folletto-vk220s', 'Folletto VK220S rigenerato', daA(600, 650)],
-  ['folletto-vk150', 'Folletto VK150 rigenerato', daA(490, 540)],
-  ['folletto-vk140', 'Folletto VK140 rigenerato', daA(490, 540)],
+  ['folletto-vk220s', 'Folletto VK220S rigenerato', euro(650)],
+  ['folletto-vk150', 'Folletto VK150 rigenerato', euro(540)],
+  ['folletto-vk140', 'Folletto VK140 rigenerato', euro(540)],
   ['folletto-vk135', 'Folletto VK135 rigenerato', euro(390)],
   ['folletto-vk136', 'Folletto VK136 rigenerato', euro(390)],
-  ['folletto-vk131', 'Folletto VK131 rigenerato', daA(250, 280)],
+  ['folletto-vk131', 'Folletto VK131 rigenerato', euro(280)],
   ['folletto-vk121', 'Folletto VK121 rigenerato', euro(195)],
   ['folletto-vk200', 'Folletto VK200 rigenerato', NESSUN_PREZZO],
   // Bimby (solo rigenerati)
