@@ -70,6 +70,13 @@ export const NEGOZIO = {
     fonte: 'Conferma del titolare',
   } as Dato<string>,
 
+  /** Profilo Instagram: mostrato nel piè di pagina, in Contatti e nei dati strutturati (`sameAs`). */
+  instagram: {
+    nome: '@brservicenardo',
+    url: 'https://www.instagram.com/brservicenardo/',
+    fonte: 'Nome indicato dal titolare (29/12/2026)',
+  },
+
   /**
    * WHATSAPP — per attivare l’invio:
    *   1. inserisci in `numero` il numero aziendale in formato internazionale, SOLO cifre

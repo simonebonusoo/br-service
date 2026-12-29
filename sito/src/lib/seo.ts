@@ -46,7 +46,7 @@ export function datiNegozio(): Record<string, unknown> {
     },
     geo: { '@type': 'GeoCoordinates', latitude: n.google.geo.lat, longitude: n.google.geo.lng },
     hasMap: LINK_SCHEDA_GOOGLE,
-    sameAs: [LINK_SCHEDA_GOOGLE],
+    sameAs: [LINK_SCHEDA_GOOGLE, n.instagram.url],
     areaServed: [
       { '@type': 'City', name: 'Nardò' },
       { '@type': 'AdministrativeArea', name: 'Provincia di Lecce' },

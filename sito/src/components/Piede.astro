@@ -58,6 +58,7 @@ const righeOrari = [
           <li><a href={`tel:${NEGOZIO.telefono.valore.e164}`}>{NEGOZIO.telefono.valore.visualizzato}</a></li>
           <li><a href={`tel:${NEGOZIO.cellulare.e164}`}>{NEGOZIO.cellulare.visualizzato}</a></li>
           <li><a href={`mailto:${NEGOZIO.email.valore}`}>{NEGOZIO.email.valore}</a></li>
+          <li><a class="piede__social" href={NEGOZIO.instagram.url} target="_blank" rel="noopener" aria-label={`Instagram: ${NEGOZIO.instagram.nome}`}><Icona nome="instagram" /> {NEGOZIO.instagram.nome}</a></li>
         </ul>
       </div>
 
@@ -198,6 +199,16 @@ const righeOrari = [
     text-decoration: none;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
     transition: background-size var(--durata) var(--curva), color var(--durata-breve) ease;
+  }
+  .piede__lista .piede__social {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .piede__social :global(svg) {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
   }
   .piede__lista a:hover {
     color: var(--arancio);
