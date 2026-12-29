@@ -75,7 +75,7 @@ const righeOrari = [
     </div>
 
     <div class="piede__basso">
-      <p>© {anno} BR Service · P. IVA {NEGOZIO.partitaIva.valore}</p>
+      <p>© {anno} BR Service · P. IVA {NEGOZIO.partitaIva.valore}<span class="piede__rea-sep"> · </span><span class="piede__rea">N. REA {NEGOZIO.rea.valore}</span></p>
       <p><a href="/privacy/">Privacy</a></p>
       <p class="piede__credito">Powered by <a href="https://bnsstudio.it" target="_blank" rel="noopener">BnsStudio</a></p>
     </div>
@@ -245,6 +245,13 @@ const righeOrari = [
 
   /* Mobile: colonne a tutta larghezza, righe chiare, bersagli comodi */
   @media (max-width: 47.99rem) {
+    /* REA su una riga sua: Privacy resta a destra */
+    .piede__rea {
+      display: block;
+    }
+    .piede__rea-sep {
+      display: none;
+    }
     .piede__invito {
       align-items: stretch;
     }

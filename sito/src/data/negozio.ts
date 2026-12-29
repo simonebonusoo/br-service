@@ -42,6 +42,12 @@ export const NEGOZIO = {
     verifica: 'confermato',
     fonte: 'Conferma del titolare',
   } as Dato<string>,
+  /** Iscrizione al Repertorio Economico Amministrativo (Camera di Commercio di Lecce). */
+  rea: {
+    valore: 'LE-360409',
+    verifica: 'confermato',
+    fonte: 'Conferma del titolare (29/12/2026)',
+  } as Dato<string>,
 
   indirizzo: {
     via: 'Via Leone Tolstoj, 72',
